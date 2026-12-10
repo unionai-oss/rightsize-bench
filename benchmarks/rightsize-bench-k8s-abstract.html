@@ -1,0 +1,180 @@
+<title>RightSize Bench K8s Abstract</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a paper-style abstract, as for the other RightSize benches. One paragraph, then results, then setup and terms. */
+:root {
+  --bg: #f5f6f9;
+  --panel: #ffffff;
+  --ink: #161823;
+  --muted: #5d6273;
+  --rule: #dcdfe8;
+  --tint: #eef0fb;
+  --accent: #4d65ff;     /* decision model */
+  --rl: #9a4fd0;         /* RL-tuned decision model */
+  --warm: #c9760a;       /* autoregressive LLM */
+  --tree: #1f9b6a;       /* classical ML */
+  --rule-c: #8a8fa0;     /* rules */
+  --pool: #c2417f;       /* pooled hybrid */
+  --flyte: #6f7fa8;      /* trained on Flyte only */
+  --gate: #0b87a3;       /* novelty gate */
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0f15; --panel: #151823; --ink: #e9ebf3; --muted: #9aa0b4; --rule: #262a38; --tint: #1a1f33;
+    --accent: #7d8fff; --rl: #c48bf2; --warm: #f0a23a; --tree: #43c693; --rule-c: #7d8296; --pool: #ee82b5; --flyte: #9fb0d8; --gate: #45c4e0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0f15; --panel: #151823; --ink: #e9ebf3; --muted: #9aa0b4; --rule: #262a38; --tint: #1a1f33;
+  --accent: #7d8fff; --rl: #c48bf2; --warm: #f0a23a; --tree: #43c693; --rule-c: #7d8296; --pool: #ee82b5; --flyte: #9fb0d8; --gate: #45c4e0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px; display: grid; gap: 30px; }
+header { display: grid; gap: 10px; }
+.eyebrow, .label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.label { color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(36px, 6vw, 52px); line-height: 1.02; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+section { display: grid; gap: 14px; min-width: 0; }
+.status { justify-self: start; font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; color: var(--warm); border: 1px solid color-mix(in srgb, var(--warm) 45%, transparent); border-radius: 999px; padding: 3px 12px; }
+.abstract { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px; display: grid; gap: 10px; }
+.abstract p { font-size: 16.5px; max-width: none; text-wrap: pretty; }
+.figure { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px 16px 10px; min-width: 0; }
+.figure svg { display: block; width: 100%; height: auto; }
+.caption { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.kind { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td.best { font-weight: 600; }
+ol.findings { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+ol.findings li { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: baseline; }
+ol.findings .n { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+ol.findings b { font-weight: 600; }
+@media (max-width: 560px) { ol.findings li { grid-template-columns: 1fr; gap: 2px; } }
+dl.defs { display: grid; grid-template-columns: minmax(140px, 190px) 1fr; gap: 9px 20px; margin: 0; }
+dl.defs dt { font-weight: 600; }
+dl.defs dd { margin: 0; min-width: 0; }
+@media (max-width: 560px) { dl.defs { grid-template-columns: 1fr; gap: 2px 0; } dl.defs dd { margin-bottom: 8px; } }
+.mono { font-family: var(--font-mono); font-size: .9em; }
+.muted { color: var(--muted); }
+footer { padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.fig-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+.fig-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Union model factory · round 24 · November 2026</div>
+    <h1>RightSize Bench: learning Kubernetes resource requests from code</h1>
+    <span class="status">k8s-2 · 32,082 measured runs, each as a raw Job and as a Flyte task · 3 trainings</span>
+  </header>
+
+  <div class="abstract">
+    <div class="label">Abstract</div>
+    <p>Before a batch pod runs on Kubernetes, someone has to decide how much memory and CPU it gets and whether it
+    gets a GPU. Too little makes it fail or run slowly, and too much wastes the cluster. RightSize Bench scores that
+    decision in dollars: each request is replayed against a measured run, failed attempts and throttling included,
+    and compared with the cheapest request that would have run it. It has 32,082 measured runs of 33 families of
+    generated Python tasks that use real libraries, from pandas and DuckDB to PyTorch training and sharded language
+    models. Every run appears twice, as a raw Kubernetes Job with its inputs staged in one of four ways, and as a
+    Flyte task, whose runtime we measure at about 70&nbsp;MiB per pod. We checked the labels in about 480 real pods,
+    which found two errors in our first release.</p>
+    <p>On new tasks from familiar families, gradient-boosted trees pooled with a fine-tuned 1.7B decision model come
+    within <b>11.7% of the cheapest request on Job pods</b>
+    [10.8, 12.7]. On seven held-out
+    families every approach does much worse, and a hand-written rule that scales by input size and reads the
+    manifest (<b>42.7%</b>) is as good as anything we trained. Models trained on Jobs
+    read the manifest. The dataset and the models are on the Hugging Face Hub.</p>
+  </div>
+
+  <section>
+    <div class="label">Results</div>
+    <h2>Regret on Job pods, by approach</h2>
+    <div class="figure">
+      <div class="fig-legend"><span><span class="dot" style="background:var(--ink)"></span>test: new tasks from familiar families</span>
+      <span><span class="dot" style="border:2px solid var(--ink)"></span>unseen families</span></div>
+      <svg viewBox="0 0 760 354" role="img" aria-label="Regret on Job pods by approach"><line x1="230.0" x2="230.0" y1="10" y2="310" stroke="var(--rule)"/><text x="230.0" y="326" text-anchor="middle" font-size="11" fill="var(--muted)">0</text><line x1="311.6" x2="311.6" y1="10" y2="310" stroke="var(--rule)"/><text x="311.6" y="326" text-anchor="middle" font-size="11" fill="var(--muted)">20</text><line x1="393.2" x2="393.2" y1="10" y2="310" stroke="var(--rule)"/><text x="393.2" y="326" text-anchor="middle" font-size="11" fill="var(--muted)">40</text><line x1="474.8" x2="474.8" y1="10" y2="310" stroke="var(--rule)"/><text x="474.8" y="326" text-anchor="middle" font-size="11" fill="var(--muted)">60</text><line x1="556.4" x2="556.4" y1="10" y2="310" stroke="var(--rule)"/><text x="556.4" y="326" text-anchor="middle" font-size="11" fill="var(--muted)">80</text><line x1="638.0" x2="638.0" y1="10" y2="310" stroke="var(--rule)"/><text x="638.0" y="326" text-anchor="middle" font-size="11" fill="var(--muted)">100</text><line x1="719.6" x2="719.6" y1="10" y2="310" stroke="var(--rule)"/><text x="719.6" y="326" text-anchor="middle" font-size="11" fill="var(--muted)">120</text><text x="485" y="348" text-anchor="middle" font-size="12" fill="var(--muted)">regret on Job pods (%)</text><text x="220" y="29.0" text-anchor="end" font-size="13" fill="var(--ink)">static request</text><line x1="611.0" x2="646.7" y1="20.0" y2="20.0" stroke="var(--rule-c)" stroke-width="1.5"/><circle cx="629.0" cy="20.0" r="4.5" fill="var(--rule-c)" stroke="var(--rule-c)" stroke-width="2"><title>static request, test: 97.8% [93.4, 102.1]</title></circle><line x1="705.7" x2="738.5" y1="30.0" y2="30.0" stroke="var(--rule-c)" stroke-width="1.5"/><circle cx="722.5" cy="30.0" r="4.5" fill="var(--panel)" stroke="var(--rule-c)" stroke-width="2"><title>static request, unseen: 120.7% [116.6, 124.6]</title></circle><text x="220" y="59.0" text-anchor="end" font-size="13" fill="var(--ink)">rules</text><line x1="412.9" x2="448.8" y1="50.0" y2="50.0" stroke="var(--rule-c)" stroke-width="1.5"/><circle cx="430.5" cy="50.0" r="4.5" fill="var(--rule-c)" stroke="var(--rule-c)" stroke-width="2"><title>rules, test: 49.2% [44.8, 53.6]</title></circle><line x1="436.0" x2="458.8" y1="60.0" y2="60.0" stroke="var(--rule-c)" stroke-width="1.5"/><circle cx="447.5" cy="60.0" r="4.5" fill="var(--panel)" stroke="var(--rule-c)" stroke-width="2"><title>rules, unseen: 53.3% [50.5, 56.1]</title></circle><text x="220" y="89.0" text-anchor="end" font-size="13" fill="var(--ink)">rules, sized by input and manifest</text><line x1="395.0" x2="430.4" y1="80.0" y2="80.0" stroke="var(--rule-c)" stroke-width="1.5"/><circle cx="411.6" cy="80.0" r="4.5" fill="var(--rule-c)" stroke="var(--rule-c)" stroke-width="2"><title>rules, sized by input and manifest, test: 44.5% [40.4, 49.1]</title></circle><line x1="395.8" x2="412.4" y1="90.0" y2="90.0" stroke="var(--rule-c)" stroke-width="1.5"/><circle cx="404.1" cy="90.0" r="4.5" fill="var(--panel)" stroke="var(--rule-c)" stroke-width="2"><title>rules, sized by input and manifest, unseen: 42.7% [40.6, 44.7]</title></circle><text x="220" y="119.0" text-anchor="end" font-size="13" fill="var(--ink)">zero-shot 27B</text><line x1="397.9" x2="546.4" y1="110.0" y2="110.0" stroke="var(--warm)" stroke-width="1.5"/><circle cx="468.6" cy="110.0" r="4.5" fill="var(--warm)" stroke="var(--warm)" stroke-width="2"><title>zero-shot 27B, test: 58.5% [41.2, 77.5]</title></circle><line x1="360.2" x2="477.7" y1="120.0" y2="120.0" stroke="var(--warm)" stroke-width="1.5"/><circle cx="417.0" cy="120.0" r="4.5" fill="var(--panel)" stroke="var(--warm)" stroke-width="2"><title>zero-shot 27B, unseen: 45.8% [31.9, 60.7]</title></circle><text x="220" y="149.0" text-anchor="end" font-size="13" fill="var(--ink)">gradient-boosted trees</text><line x1="293.2" x2="303.8" y1="140.0" y2="140.0" stroke="var(--tree)" stroke-width="1.5"/><circle cx="298.4" cy="140.0" r="4.5" fill="var(--tree)" stroke="var(--tree)" stroke-width="2"><title>gradient-boosted trees, test: 16.8% [15.5, 18.1]</title></circle><line x1="519.3" x2="543.0" y1="150.0" y2="150.0" stroke="var(--tree)" stroke-width="1.5"/><circle cx="530.9" cy="150.0" r="4.5" fill="var(--panel)" stroke="var(--tree)" stroke-width="2"><title>gradient-boosted trees, unseen: 73.8% [70.9, 76.7]</title></circle><text x="220" y="179.0" text-anchor="end" font-size="13" fill="var(--ink)">decision model (1.7B)</text><line x1="297.5" x2="308.5" y1="170.0" y2="170.0" stroke="var(--accent)" stroke-width="1.5"/><circle cx="302.9" cy="170.0" r="4.5" fill="var(--accent)" stroke="var(--accent)" stroke-width="2"><title>decision model (1.7B), test: 17.9% [16.5, 19.2]</title></circle><line x1="432.3" x2="450.9" y1="180.0" y2="180.0" stroke="var(--accent)" stroke-width="1.5"/><circle cx="441.7" cy="180.0" r="4.5" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"><title>decision model (1.7B), unseen: 51.9% [49.6, 54.2]</title></circle><text x="220" y="209.0" text-anchor="end" font-size="13" fill="var(--ink)">decision model + RL (argmax)</text><line x1="279.5" x2="290.7" y1="200.0" y2="200.0" stroke="var(--rl)" stroke-width="1.5"/><circle cx="285.1" cy="200.0" r="4.5" fill="var(--rl)" stroke="var(--rl)" stroke-width="2"><title>decision model + RL (argmax), test: 13.5% [12.1, 14.9]</title></circle><line x1="427.1" x2="446.4" y1="210.0" y2="210.0" stroke="var(--rl)" stroke-width="1.5"/><circle cx="436.3" cy="210.0" r="4.5" fill="var(--panel)" stroke="var(--rl)" stroke-width="2"><title>decision model + RL (argmax), unseen: 50.6% [48.3, 53.0]</title></circle><text x="220" y="239.0" text-anchor="end" font-size="13" fill="var(--ink)">trees × decision model</text><line x1="274.0" x2="281.7" y1="230.0" y2="230.0" stroke="var(--pool)" stroke-width="1.5"/><circle cx="277.7" cy="230.0" r="4.5" fill="var(--pool)" stroke="var(--pool)" stroke-width="2"><title>trees × decision model, test: 11.7% [10.8, 12.7]</title></circle><line x1="468.8" x2="488.7" y1="240.0" y2="240.0" stroke="var(--pool)" stroke-width="1.5"/><circle cx="478.7" cy="240.0" r="4.5" fill="var(--panel)" stroke="var(--pool)" stroke-width="2"><title>trees × decision model, unseen: 61.0% [58.5, 63.4]</title></circle><text x="220" y="269.0" text-anchor="end" font-size="13" fill="var(--ink)">trees × RL (argmax)</text><line x1="276.3" x2="286.2" y1="260.0" y2="260.0" stroke="var(--pool)" stroke-width="1.5"/><circle cx="281.0" cy="260.0" r="4.5" fill="var(--pool)" stroke="var(--pool)" stroke-width="2"><title>trees × RL (argmax), test: 12.5% [11.3, 13.8]</title></circle><line x1="557.9" x2="588.7" y1="270.0" y2="270.0" stroke="var(--pool)" stroke-width="1.5"/><circle cx="573.3" cy="270.0" r="4.5" fill="var(--panel)" stroke="var(--pool)" stroke-width="2"><title>trees × RL (argmax), unseen: 84.1% [80.4, 87.9]</title></circle><text x="220" y="299.0" text-anchor="end" font-size="13" fill="var(--ink)">novelty gate</text><line x1="279.8" x2="290.0" y1="290.0" y2="290.0" stroke="var(--gate)" stroke-width="1.5"/><circle cx="284.8" cy="290.0" r="4.5" fill="var(--gate)" stroke="var(--gate)" stroke-width="2"><title>novelty gate, test: 13.4% [12.2, 14.7]</title></circle><line x1="396.0" x2="412.8" y1="300.0" y2="300.0" stroke="var(--gate)" stroke-width="1.5"/><circle cx="404.4" cy="300.0" r="4.5" fill="var(--panel)" stroke="var(--gate)" stroke-width="2"><title>novelty gate, unseen: 42.8% [40.7, 44.8]</title></circle></svg>
+      <p class="caption">Regret is a pod's cost under the approach's request divided by the cost of the cheapest request
+      that would have run it, minus one, averaged over pods. Bars are 95% intervals that resample whole tasks. Seed 1;
+      5,095 test and 6,416 unseen Job pods. Zero-shot is scored on a sample of 130 test and 150 unseen Job pods.</p>
+    </div>
+    <div class="figure table-wrap"><table class="num">
+      <thead><tr><th>approach</th><th>Job test</th><th>Job unseen</th><th>Flyte test</th><th>Flyte unseen</th><th>Job $ regret</th><th>3 seeds, test</th><th>3 seeds, unseen</th></tr></thead>
+      <tbody><tr><td><span class="kind" style="background:var(--rule-c)"></span>static request</td><td>97.8</td><td>120.7</td><td>100.0</td><td>118.5</td><td>188.7</td><td class="muted">fixed</td><td class="muted">fixed</td></tr><tr><td><span class="kind" style="background:var(--rule-c)"></span>rules</td><td>49.2</td><td>53.3</td><td>47.7</td><td>51.8</td><td>60.0</td><td class="muted">fixed</td><td class="muted">fixed</td></tr><tr><td><span class="kind" style="background:var(--rule-c)"></span>rules, sized by input and manifest</td><td>44.5</td><td>42.7</td><td>43.7</td><td>44.9</td><td>59.0</td><td class="muted">fixed</td><td class="muted">fixed</td></tr><tr><td><span class="kind" style="background:var(--warm)"></span>zero-shot 27B</td><td>58.5</td><td>45.8</td><td>43.2</td><td>56.4</td><td>89.6</td><td class="muted">one training</td><td class="muted">one training</td></tr><tr><td><span class="kind" style="background:var(--tree)"></span>gradient-boosted trees</td><td>16.8</td><td>73.8</td><td>19.8</td><td>73.9</td><td>33.2</td><td class="muted">fixed</td><td class="muted">fixed</td></tr><tr><td><span class="kind" style="background:var(--accent)"></span>decision model (1.7B)</td><td>17.9</td><td>51.9</td><td>16.4</td><td>47.2</td><td>42.4</td><td class="muted">17.9–20.3</td><td class="muted">48.3–60.7</td></tr><tr><td><span class="kind" style="background:var(--rl)"></span>decision model + RL (argmax)</td><td>13.5</td><td>50.6</td><td>13.6</td><td>50.6</td><td>38.0</td><td class="muted">13.1–13.6</td><td class="muted">45.0–51.4</td></tr><tr><td><span class="kind" style="background:var(--pool)"></span>trees × decision model</td><td>11.7</td><td>61.0</td><td>10.5</td><td>55.7</td><td>30.2</td><td class="muted">11.7–12.0</td><td class="muted">56.3–62.5</td></tr><tr><td><span class="kind" style="background:var(--pool)"></span>trees × RL (argmax)</td><td>12.5</td><td>84.1</td><td>12.2</td><td>83.1</td><td>18.1</td><td class="muted">12.1–17.5</td><td class="muted">83.5–116.0</td></tr><tr><td><span class="kind" style="background:var(--gate)"></span>novelty gate</td><td>13.4</td><td>42.8</td><td>12.7</td><td>44.0</td><td>21.9</td><td class="muted">13.3–18.4</td><td class="muted">38.7–42.8</td></tr></tbody></table>
+      <p class="caption">Regret in percent, seed 1. Dollar regret weighs runs by what they cost. The last two columns
+      give the range over three trainings; rules and trees are deterministic.</p></div>
+  </section>
+
+  <section>
+    <h2>What we found</h2>
+    <ol class="findings">
+      <li><span class="n">70 MiB</span><span><b>Real pods changed the labels.</b> The Flyte runtime we had assumed
+      was 180&nbsp;MiB measures about 70, and init containers in our first release were too small to hold what they
+      staged, so 7% of its Job rows described pods that could not start. Both are fixed in this release.</span></li>
+      <li><span class="n">3 in 4</span><span><b>Models trained on Jobs read the manifest.</b> When only the staging
+      volume changes from disk to <span class="mono">medium: Memory</span> on a first run, the trained models move their
+      request the right way about three times in four. A model trained only on Flyte tasks does so about one time in
+      five, and rules never do.</span></li>
+      <li><span class="n">81%</span><span><b>Most familiar-family test tasks repeat a training program.</b> On the
+      test pods with new programs, the decision model's regret more than doubles, while the trees pooled with the RL
+      model barely move. The seven held-out families are the benchmark's test of new code.</span></li>
+      <li><span class="n">42.7%</span><span><b>New families are the open problem.</b> On
+      held-out families a careful rule does as well as any trained model, and it has the lowest regret when an
+      out-of-memory failure is expensive. With seven families, intervals clustered by family are wide.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="label">Setup</div>
+    <h2>How the benchmark works</h2>
+    <dl class="defs">
+      <dt>Runs</dt><dd>32,082 usable runs from three corpora (RightSizeMem, RightSizeCPU and RightSizeGPU), each measured
+      in Kubernetes pods for peak memory, CPU over the busiest 15 seconds, and peak GPU memory. Tasks are split 70/10/20
+      into train, validation and test, and seven whole families are held out as the unseen split.</dd>
+      <dt>Two pods per run</dt><dd>The same task body as a <span class="mono">job.py</span> with a
+      <span class="mono">batch/v1</span> manifest, or as a Flyte task. A Job stages its inputs with an init container or
+      boto3, onto node disk or a memory-backed volume. Its label is the workload's peak plus what the staging adds;
+      a Flyte task's is the peak plus the 70&nbsp;MiB runtime.</dd>
+      <dt>Approaches</dt><dd>A static request, two kinds of rules, gradient-boosted quantile trees, a zero-shot 27B model,
+      a Qwen3-1.7B decision model with pointer heads (also trained on Jobs only and on Flyte tasks only), that model
+      trained further with reinforcement learning against the cost, pools of the trees with each model, and a novelty gate.</dd>
+      <dt>Cost</dt><dd>Out-of-memory kills retry at double the memory, CPU throttling is replayed from the measured
+      series, a too-small GPU retries one machine up, and retries and lateness add penalties. Prices are on-demand
+      list prices.</dd>
+      <dt>Cheapest request</dt><dd>For each pod, the request on the grid with the lowest cost under the same model. It is
+      often one CPU cell below the busiest 15 seconds, because throttling that window costs less than the cores.</dd>
+    </dl>
+  </section>
+
+  <footer>
+    <div>Full report: <a href="rightsize-bench-k8s.html">RightSize Bench K8s</a>. The paper (PDF and arXiv source) is in
+    <span class="mono">paper/</span>.</div>
+    <div>Research log <span class="mono">research_log/2026-11-10-round-24-review-release.md</span> · runs
+    <a href="https://demo.hosted.unionai.cloud/v2/domain/development/project/resource-tuner-model-factory/runs/rsk-k8s-2">rsk-k8s-2</a>,
+    <a href="https://demo.hosted.unionai.cloud/v2/domain/development/project/resource-tuner-model-factory/runs/rsk-k8s-2-s2">-s2</a>,
+    <a href="https://demo.hosted.unionai.cloud/v2/domain/development/project/resource-tuner-model-factory/runs/rsk-k8s-2-s3">-s3</a>
+    and the real-pod check
+    <a href="https://demo.hosted.unionai.cloud/v2/domain/development/project/resource-tuner-model-factory/runs/rt-k8spod-1">rt-k8spod-1</a>
+    on demo.hosted.unionai.cloud.</div>
+  </footer>
+</div>

@@ -1,0 +1,147 @@
+name: CI
+
+# Tests run on every push/PR; a green main additionally deploys the station
+# envs and then the factory to the cluster in .flyte/config.yaml
+# (demo.hosted.unionai.cloud, project resource-tuner-model-factory).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Also deploy after tests pass"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A superseded PR run has nothing to tell us, but never cancel a deploy
+  # in flight on main.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      # --frozen first so a stale lockfile fails loudly rather than being
+      # silently re-resolved; fall back so a dependency bump is not blocked
+      # on relocking in the same commit. Default groups only: the private
+      # `metrics` extra needs GitHub credentials CI doesn't have.
+      - name: Install dependencies
+        run: uv sync --frozen || uv sync
+
+      - name: Run tests
+        run: uv run pytest -v
+
+  deploy:
+    name: Deploy ${{ matrix.unit }}
+    needs: test
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # driver_env depends_on the trainer + harness envs, so the LLM arm
+          # ships as one unit.
+          - unit: resource-tuner
+            file: main.py
+            env: driver_env
+          # The decision arm's stations are a separate deploy unit: its env is
+          # outside driver_env's dependency closure on purpose (CPU torch).
+          - unit: resource-tuner-decision
+            file: decision.py
+            env: decision_env
+    concurrency:
+      group: deploy-${{ matrix.unit }}
+      cancel-in-progress: false
+    env:
+      # The flyte SDK picks this up for auth against admin.endpoint in
+      # .flyte/config.yaml.
+      FLYTE_API_KEY: ${{ secrets.DEMO_HOSTED_FLYTE_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Sanity check Flyte API key is set
+        run: |
+          if [[ -z "${FLYTE_API_KEY}" ]]; then
+            echo "::error::Secret DEMO_HOSTED_FLYTE_API_KEY is empty or missing on this repo." >&2
+            exit 1
+          fi
+          echo "FLYTE_API_KEY is set (length=${#FLYTE_API_KEY})."
+
+      - name: Install dependencies
+        run: uv sync --frozen || uv sync
+
+      - name: Deploy ${{ matrix.env }} from ${{ matrix.file }}
+        run: uv run flyte --config .flyte/config.yaml deploy ${{ matrix.file }} ${{ matrix.env }}
+
+  # The factory references its stations with `Task.get(..., auto_version="latest")`,
+  # which is resolved at factory-deploy time -- so this MUST run after the
+  # station deploys, not alongside them.
+  deploy-factory:
+    name: Deploy factory (resource-tuner)
+    needs: deploy
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: deploy-factory-resource-tuner
+      cancel-in-progress: false
+    env:
+      FLYTE_API_KEY: ${{ secrets.DEMO_HOSTED_FLYTE_API_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --frozen || uv sync
+
+      # Deploy only: a materialization is an experiment and belongs in a
+      # research-log round, not in CI.
+      - name: Deploy factory resource-tuner
+        run: uv run flyte --config .flyte/config.yaml factory deploy factory.py
