@@ -1,0 +1,17 @@
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+approach & init-disk & init-tmpfs & boto3-disk & boto3-tmpfs \\
+\midrule
+static & 97.3 & 90.0 & 70.5 & 80.4 \\
+rules & 56.4 & 64.0 & 51.1 & 53.3 \\
+rules-sized & 47.5 & 51.7 & 54.5 & 44.6 \\
+zero-shot 27B & 55.2 & 81.2 & 37.6 & 93.9 \\
+zero-shot 27B, JSON & 30.1 & 73.9 & 67.8 & 84.8 \\
+trees & 19.9 & 20.7 & 15.3 & 12.2 \\
+decision & 14.3 & 11.0 & 14.4 & 13.0 \\
+RL, argmax & 12.7 & 10.1 & \textbf{10.9} & 10.0 \\
+pool $\times$ decision & \textbf{11.6} & \textbf{9.0} & 12.0 & \textbf{9.8} \\
+pool $\times$ RL, argmax & 16.4 & 13.7 & 13.2 & 10.7 \\
+gate & 16.6 & 14.4 & 13.4 & 11.5 \\
+\bottomrule
+\end{tabular}

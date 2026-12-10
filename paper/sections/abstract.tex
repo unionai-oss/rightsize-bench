@@ -1,0 +1,21 @@
+\begin{abstract}
+Before a batch pod runs on Kubernetes, someone has to choose its memory, CPU and GPU. Too little makes it fail
+or run slowly, and too much wastes the cluster. We present RightSize Bench, which prices this choice: each request
+is replayed against a measured run, failed attempts and throttling included, and its simulated cost is compared
+with that of the cheapest request that would have run it. The benchmark has 32,082 measured runs of 33 families
+of generated Python tasks, from dataframes to sharded language models, each presented both as a raw Kubernetes Job
+and as a Flyte task. Checks in about 1,800 real pods found two label errors in our first release, and showed that
+the simulator fails memory too strictly and under-prices throttling. We compare static requests and rules with
+gradient-boosted quantile trees and a 1.7B decision model trained with cross-entropy and then with reinforcement
+learning (RL) against the cost. On familiar programs at new sizes, the trained models cut mean
+per-pod regret from 44.6\% for a rule that scales earlier runs by input size to 6.7--12.8\% when their distributions
+are decoded by expected cost. Decoded this way, the supervised model beats RL: cost-awareness belongs in the
+read-out, not in the training. On the reused held-out families no trained approach reliably beats the rule:
+holding out each family in turn, the rule beats the trees on 20 of 33, and the decision model's 9.5-point lead over
+it is not significant. On seven new families, scored once under a pre-registered protocol, trees that predict a
+correction to the rule and are read out by expected cost beat it on every family (12.6\% against 24.6\%,
+$p = 0.016$); about half of the gain survives a simulator recalibrated in real pods. Adding 33 new families (agentic, RL, data and
+systems code; 9,795 runs) to training at the same language-model row budget lowers regret on held-out new families by
+28 points for the trees and 11 for the decision model, both read out by expected cost, in a pre-registered three-fold
+test; the residual trees do not improve, and the trees lose accuracy on k8s-2's own held-out families.
+\end{abstract}

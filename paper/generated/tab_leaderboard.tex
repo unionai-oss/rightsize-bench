@@ -1,0 +1,19 @@
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Job pods: regret (\%)} & \multicolumn{2}{c}{Flyte pods} & \multicolumn{2}{c}{Job \$ regret} & \multicolumn{2}{c}{Job, 3 seeds: mean (range)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+approach & test & unseen & by family & test & unseen & test & unseen & test & unseen \\
+\midrule
+static & 97.8\,{\scriptsize[93.4, 102.1]} & 120.7\,{\scriptsize[116.6, 124.6]} & {\scriptsize[76.2, 167.6]} & 100.0 & 118.5 & 188.7 & 260.7 & 97.8 & 120.7 \\
+rules & 49.2\,{\scriptsize[44.8, 53.6]} & 53.3\,{\scriptsize[50.5, 56.1]} & {\scriptsize[27.8, 84.0]} & 47.7 & 51.8 & 60.0 & 121.8 & 49.2 & 53.3 \\
+rules-sized & 44.5\,{\scriptsize[40.4, 49.1]} & \textbf{42.7}\,{\scriptsize[40.6, 44.7]} & {\scriptsize[27.8, 60.4]} & 43.7 & \textbf{44.9} & 59.0 & 119.4 & 44.5 & 42.7 \\
+zero-shot 27B$^\dagger$ & 58.5\,{\scriptsize[41.2, 77.5]} & 45.8\,{\scriptsize[31.9, 60.7]} & {\scriptsize[18.5, 79.7]} & 43.2 & 56.4 & 89.6 & 30.5 & --- & --- \\
+zero-shot 27B, JSON$^\dagger$ & 58.0\,{\scriptsize[40.3, 77.0]} & 47.0\,{\scriptsize[33.6, 62.8]} & {\scriptsize[14.4, 82.4]} & 27.7 & 54.4 & 104.7 & 82.6 & --- & --- \\
+trees & 16.8\,{\scriptsize[15.5, 18.1]} & 73.8\,{\scriptsize[70.9, 76.7]} & {\scriptsize[30.4, 132.5]} & 19.8 & 73.9 & 33.2 & 86.9 & 16.8 & 73.8 \\
+decision & 17.9\,{\scriptsize[16.5, 19.2]} & 51.9\,{\scriptsize[49.6, 54.2]} & {\scriptsize[24.7, 85.3]} & 16.4 & 47.2 & 42.4 & 120.5 & 18.9\,{\scriptsize(17.9--20.3)} & 53.6\,{\scriptsize(48.3--60.7)} \\
+RL, argmax & 13.5\,{\scriptsize[12.1, 14.9]} & 50.6\,{\scriptsize[48.3, 53.0]} & {\scriptsize[22.0, 83.5]} & 13.6 & 50.6 & 38.0 & 107.9 & 13.4\,{\scriptsize(13.1--13.6)} & 49.0\,{\scriptsize(45.0--51.4)} \\
+pool $\times$ decision & \textbf{11.7}\,{\scriptsize[10.8, 12.7]} & 61.0\,{\scriptsize[58.5, 63.4]} & {\scriptsize[26.5, 106.6]} & \textbf{10.5} & 55.7 & 30.2 & 96.4 & 11.9\,{\scriptsize(11.7--12.0)} & 59.9\,{\scriptsize(56.3--62.5)} \\
+pool $\times$ RL, argmax & \textbf{12.5}\,{\scriptsize[11.3, 13.8]} & 84.1\,{\scriptsize[80.4, 87.9]} & {\scriptsize[31.3, 150.4]} & 12.2 & 83.1 & 18.1 & 113.1 & 14.0\,{\scriptsize(12.1--17.5)} & 94.6\,{\scriptsize(83.5--116.0)} \\
+gate & 13.4\,{\scriptsize[12.2, 14.7]} & \textbf{42.8}\,{\scriptsize[40.7, 44.8]} & {\scriptsize[24.2, 65.1]} & 12.7 & \textbf{44.0} & 21.9 & 129.5 & 15.0\,{\scriptsize(13.3--18.4)} & 41.1\,{\scriptsize(38.7--42.8)} \\
+\bottomrule
+\end{tabular}

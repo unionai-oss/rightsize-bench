@@ -1,0 +1,19 @@
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{0} & \multicolumn{2}{c}{1 (default)} & \multicolumn{2}{c}{5} & \multicolumn{2}{c}{20} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+approach & test & unseen & test & unseen & test & unseen & test & unseen \\
+\midrule
+static & 56.3 & 50.2 & 97.8 & 120.7 & 264.2 & 404.1 & 888.2 & 1466.6 \\
+rules & 35.7 & 28.8 & 49.2 & 53.3 & 104.3 & 153.9 & 311.2 & 531.1 \\
+rules-sized & 32.8 & 24.9 & 44.5 & \textbf{42.7} & 92.4 & \textbf{116.1} & 272.1 & \textbf{391.4} \\
+zero-shot 27B & 44.2 & 24.3 & 58.5 & 45.8 & 131.2 & 143.9 & 403.9 & 511.5 \\
+zero-shot 27B, JSON & 39.1 & 29.8 & 58.0 & 47.0 & 149.8 & 127.8 & 493.9 & 430.9 \\
+trees & 12.4 & 56.2 & 16.8 & 73.8 & 36.8 & 150.8 & 112.0 & 439.7 \\
+decision & 13.1 & 24.6 & 17.9 & 51.9 & 39.5 & 165.1 & 120.6 & 589.9 \\
+RL, argmax & \textbf{7.4} & 23.3 & 13.5 & 50.6 & 40.4 & 162.8 & 141.4 & 583.9 \\
+pool $\times$ decision & 7.9 & 42.1 & \textbf{11.7} & 61.0 & \textbf{29.3} & 143.0 & \textbf{95.3} & 450.8 \\
+pool $\times$ RL, argmax & 8.0 & 59.5 & 12.5 & 84.1 & 32.7 & 188.7 & 108.7 & 580.8 \\
+gate & 8.7 & \textbf{19.0} & 13.4 & 42.8 & 34.9 & 140.1 & 115.4 & 505.1 \\
+\bottomrule
+\end{tabular}
