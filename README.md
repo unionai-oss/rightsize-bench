@@ -1,4 +1,18 @@
-# model-factory-resource-tuner
+# RightSize Bench
+
+RightSize benchmark: accurately provision compute requirements for your
+workloads. This repo holds the resource tuner, the benches, the factories that
+build them, the paper (`paper/`), the report pages (`benchmarks/`), the teaser
+video (`teaser/`), and the [research log](research_log/README.md). It was
+`model-factory-resource-tuner/` in
+[unionai-oss/model-factory](https://github.com/unionai-oss/model-factory)
+and was moved here with its git history.
+
+CI (`.github/workflows/ci.yml`) runs the tests on every push/PR and, on green
+`main`, deploys the station envs and the `resource-tuner` factory to
+demo.hosted. `.github/workflows/hub-release.yml` publishes the Hugging Face
+release ([runbook](docs/huggingface-release.md)).
+
 
 Right-sizing `flyte.Resources` for Flyte tasks -- the prototype for the
 **AI Resource Tuning** PRD -- and the **RightSize benches**, the experiments

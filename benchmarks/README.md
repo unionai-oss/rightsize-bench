@@ -6,7 +6,7 @@ works, full leaderboard) and a one-page abstract. Open a file in a browser;
 nothing is fetched at view time beyond Google Fonts.
 
 The runs, findings and corrections behind every number live in
-[`model-factory-resource-tuner/research_log/`](../research_log/README.md).
+[`research_log/`](../research_log/README.md).
 
 | bench | release | measured runs | report | abstract | log entry |
 |---|---|---|---|---|---|

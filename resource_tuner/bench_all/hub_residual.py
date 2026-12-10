@@ -20,7 +20,7 @@ familiar code the trees decide, and on new code the request falls back to the ru
 
 ``rule_l2`` [n, 3] is log2 of the rule's (memory MiB, cores floored at 0.05, GPU GiB floored
 at 0.1) and ``rule_gpu`` [n] whether the rule asks for a GPU: ``resource_tuner.bench_all.g8_g9.rule_log2``
-and ``rule_values`` in https://github.com/unionai-oss/model-factory, with the knobs in
+and ``rule_values`` in https://github.com/unionai-oss/rightsize-bench, with the knobs in
 ``rightsize_config.json["rule_knobs"]``. The request minimizes the expected cost ratio over all
 joint requests (the joint-emp tables in ``joint_tables.npz``, one pair per calibration).
 """

@@ -16,10 +16,11 @@ import gzip
 import json
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, "/Users/nielsbantilan/git/model-factory/model-factory-resource-tuner")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from resource_tuner.bench_all import scoring  # noqa: E402
 
 D, TAG = sys.argv[1], sys.argv[2]

@@ -203,7 +203,7 @@ From the Hub's dataset and model card guides:
 3. Store it as a Flyte secret in the project:
 
    ```bash
-   cd model-factory-resource-tuner
+   # from the repo root
    uv run flyte --config .flyte/config.yaml create secret HF_UNIONAI_WRITE_TOKEN \
        --project resource-tuner-model-factory --domain development
    # paste the token when prompted
@@ -214,7 +214,7 @@ From the Hub's dataset and model card guides:
    - The repo secret `DEMO_HOSTED_FLYTE_API_KEY` must hold a live demo.hosted
      API key (CI's deploy jobs use it too). `invalid_client` / "client not
      found" means the key's client no longer exists: create one with
-     `uv run flyte create api-key --name model-factory-gh-actions`, check it
+     `uv run flyte create api-key --name rightsize-bench-gh-actions`, check it
      appears in `uv run flyte get api-key`, and set the secret. The CLI wraps
      the printed key across several lines inside a box; join them and copy
      only the value inside the quotes.
@@ -268,7 +268,7 @@ dataset card's `configs:` lists them.
 ## 1. Stage (dry run)
 
 ```bash
-cd model-factory-resource-tuner
+# from the repo root
 uv run python -u hub_release.py --release k8s-2 --name rt-hub-k8s-2-stage-<n>
 ```
 

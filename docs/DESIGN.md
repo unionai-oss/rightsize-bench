@@ -1,4 +1,4 @@
-# model-factory-resource-tuner — system design
+# RightSize Bench / resource tuner — system design
 
 Status: v1, 2026-09-02.
 Product context: the **AI Resource Tuning** PRD (Notion, `unionai/prds` →

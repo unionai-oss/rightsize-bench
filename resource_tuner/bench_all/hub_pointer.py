@@ -20,7 +20,7 @@ release chose on the validation split (``rightsize_config.json``: ``readout``):
 ``"argmax"`` (the most likely option per axis, the ``-argmax`` rows of the
 benchmark) or ``"decoded"`` (the benchmark's cost-aware read-out,
 ``resource_tuner.bench_all.scoring.decode`` in
-https://github.com/unionai-oss/model-factory: no GPU when P(none) >= the tuned
+https://github.com/unionai-oss/rightsize-bench: no GPU when P(none) >= the tuned
 ``gpu_threshold``, memory by the lowest expected cost under ``decoder.mem_cost``,
 CPU and the GPU cell by the highest chance of landing within margin of the need,
 ``decoder.cpu_hit`` / ``decoder.gpu_hit``) or ``"joint-emp"`` (the paper's recommended

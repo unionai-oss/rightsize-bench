@@ -2291,7 +2291,7 @@ gate & 15.9 [14.7, 17.2] & \textbf{42.6} [40.7, 44.4] & [26.9, 61.2] & 0 / 0.12 
 
 The benchmark and the models will be released on the Hugging Face Hub, in the `unionai` organization's
 "RightSize Bench" collection; as of this draft they are staged but not yet public. The code that builds and scores
-them is at <https://github.com/unionai-oss/model-factory>. The repositories described below are the planned release.
+them is at <https://github.com/unionai-oss/rightsize-bench>. The repositories described below are the planned release.
 
 #### The dataset
 (`unionai/rightsize-bench`, CC-BY-4.0) has one row per pod, 64,164 in all, split into

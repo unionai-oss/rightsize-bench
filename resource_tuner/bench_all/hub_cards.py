@@ -11,8 +11,8 @@ import json
 
 import pandas as pd
 
-GITHUB = "https://github.com/unionai-oss/model-factory"
-CODE = f"{GITHUB}/tree/main/model-factory-resource-tuner"
+GITHUB = "https://github.com/unionai-oss/rightsize-bench"
+CODE = GITHUB
 PAPER = f"{CODE}/paper"
 DATASET = "unionai/rightsize-bench"
 CITATION = """@misc{bantilan2026rightsize,
@@ -190,7 +190,7 @@ regret denominator; `cheapest_mem/cpu/gpu` is that request. `label_cost` is the 
 
 ```python
 # score your own requests with the benchmark's simulator
-#   git clone {GITHUB} && cd model-factory/model-factory-resource-tuner
+#   git clone {GITHUB} && cd rightsize-bench
 from resource_tuner.bench_all import scoring
 rows = jobs.to_list()
 preds = {{r["run_id"]: {{"mem_idx": 8, "cpu_idx": 3, "gpu_idx": 0}} for r in rows}}

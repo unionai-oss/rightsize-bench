@@ -1,4 +1,4 @@
-"""model-factory-resource-tuner deploy unit.
+"""resource-tuner deploy unit.
 
     CFG=.flyte/config.yaml
     uv run flyte --config $CFG deploy main.py driver_env

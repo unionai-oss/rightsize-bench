@@ -157,7 +157,7 @@ body = f"""
 
   <footer>
     <div>Full report: <a href="rightsize-bench-k8s.html">RightSize Bench K8s</a>. The paper (PDF and arXiv source) is in
-    <span class="mono">model-factory-resource-tuner/paper/</span>.</div>
+    <span class="mono">paper/</span>.</div>
     <div>Research log <span class="mono">research_log/2026-11-10-round-24-review-release.md</span> · runs
     <a href="https://demo.hosted.unionai.cloud/v2/domain/development/project/resource-tuner-model-factory/runs/rsk-k8s-2">rsk-k8s-2</a>,
     <a href="https://demo.hosted.unionai.cloud/v2/domain/development/project/resource-tuner-model-factory/runs/rsk-k8s-2-s2">-s2</a>,
