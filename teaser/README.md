@@ -9,7 +9,7 @@ Three generated teaser cuts:
   decision model reading the code), the calibrated per-axis distributions either one
   gives, the one expected-cost read-out that turns either (or their pool) into a request,
   three results (dollars first, regret second), then `rightsizer` as the way to use
-  them: on Kubernetes and Flyte, then as a design preview on the other platforms its
+  them: on Kubernetes, Flyte and Union (where the bench's Flyte runs were measured), then as a design preview on the other platforms its
   spec covers (Slurm, Ray, Metaflow, Airflow, SkyPilot, dstack, SageMaker AI, AWS Batch,
   Modal; Vertex AI, Azure ML, Databricks planned), read-only audits, and the plugin
   interface. Ends on an end card. Poster: `out/rightsize-bench-teaser-poster.png`.
@@ -62,7 +62,9 @@ loudness-normalized), `render.js` (frames), then ffmpeg (encode, mux, poster).
   dollars and regret from the same comparison. The k8s-3 shot has no dollar figure in the
   paper, so it shows regret only.
 - The models were trained and measured only on Kubernetes Job pods and Flyte-task pods,
-  and the screen says so in the benchmark act and on every platform shot. The other
+  and the screen says so in the benchmark act and on every platform shot.
+  The platforms shot marks Union as trained and measured too: the Flyte-task pods ran
+  on Union's demo cluster (`paper/paper.md` l.2589). The other
   platforms are rightsizer's design (no measured results); Vertex AI, Azure ML and
   Databricks are marked planned. 41,877 measured
   runs is the sum of the paper's 32,082 (k8s-2) and 9,795 (k8s-3).

@@ -1569,12 +1569,12 @@ async def join_orders_catalog(
   const PLAT = [
     // [wordmark, category, state] state: m = trained and measured, p = design preview, x = planned (M7)
     ['Kubernetes', 'CLUSTER SCHEDULER', 'm'], ['Slurm', 'CLUSTER SCHEDULER', 'p'], ['Ray', 'AI RUNTIME', 'p'],
-    ['Flyte', 'ORCHESTRATOR', 'm'], ['Metaflow', 'ORCHESTRATOR', 'p'], ['Airflow', 'ORCHESTRATOR', 'p'],
+    ['Flyte', 'ORCHESTRATOR', 'm'], ['Union', 'AI PLATFORM', 'm'], ['Metaflow', 'ORCHESTRATOR', 'p'], ['Airflow', 'ORCHESTRATOR', 'p'],
     ['SkyPilot', 'GPU LAUNCHER', 'p'], ['dstack', 'GPU LAUNCHER', 'p'],
     ['SageMaker AI', 'MANAGED SERVICE', 'p'], ['AWS Batch', 'MANAGED SERVICE', 'p'], ['Modal', 'MANAGED SERVICE', 'p'],
     ['Vertex AI', 'PLANNED', 'x'], ['Azure ML', 'PLANNED', 'x'], ['Databricks', 'PLANNED', 'x'],
   ];
-  const PL_CX = 824, PL_CY = 575, PL_RX = 640, PL_RY = 272;
+  const PL_CX = 824, PL_CY = 575, PL_RX = 650, PL_RY = 292;
   const plPos = (i) => { const a = -Math.PI / 2 + (i / PLAT.length) * Math.PI * 2; return [PL_CX + PL_RX * Math.cos(a), PL_CY + PL_RY * Math.sin(a)]; };
   S.platforms = {
     cam: () => ({ from: { fx: 0, fy: 0, z: 120, rx: 4, ry: -6, rz: 0 }, to: { fx: 0, fy: 10, z: 170, rx: 2, ry: -3, rz: 0 } }),
