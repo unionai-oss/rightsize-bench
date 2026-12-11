@@ -43,13 +43,15 @@ jobs:
 
       # --frozen first so a stale lockfile fails loudly rather than being
       # silently re-resolved; fall back so a dependency bump is not blocked
-      # on relocking in the same commit. Default groups only: the private
-      # `metrics` extra needs GitHub credentials CI doesn't have.
+      # on relocking in the same commit. Default groups only: the `train`
+      # extra (and the `llm` tests that need it) run nightly.
       - name: Install dependencies
         run: uv sync --frozen || uv sync
 
+      # pyproject's addopts deselect `llm` tests; tests/conftest.py pins
+      # OMP_NUM_THREADS=1 so parallel workers don't oversubscribe the runner.
       - name: Run tests
-        run: uv run pytest -v
+        run: uv run pytest -v -n auto
 
   deploy:
     name: Deploy ${{ matrix.unit }}

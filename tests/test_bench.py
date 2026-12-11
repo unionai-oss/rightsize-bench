@@ -273,6 +273,7 @@ def test_factory_graph():
     assert set(g._nodes[ARTIFACT_LEADERBOARD].partitions) == {PARTITION_RELEASE}
 
 
+@pytest.mark.llm
 def test_pointer_offsets_land_on_their_options(corpus):
     pytest.importorskip("transformers")
     from transformers import AutoTokenizer

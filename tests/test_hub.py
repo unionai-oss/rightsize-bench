@@ -106,6 +106,7 @@ def test_cards_carry_hub_metadata(twinned):
     assert _front_matter(hub_cards.trees_card(tcfg, {"gbt-dist": {"test/job": {"regret": 0.2, "n": 3}}}))["library_name"] == "sklearn"
 
 
+@pytest.mark.llm
 def test_published_inference_file_matches_the_training_code(tiny_model, twinned, tmp_path, monkeypatch):  # noqa: F811
     """Save a tiny decision model the way ``stage_pointer`` does, reload it with
     ``rightsize_pointer.py``, and compare its scores with ``policy.logits``."""

@@ -189,6 +189,7 @@ def test_a_real_workload_is_measured(monkeypatch):
     assert 0.3 < m["peak_cores"] <= t.knobs["processes"] + 1.5
 
 
+@pytest.mark.llm
 def test_pointer_offsets_land_on_cpu_options(corpus):
     pytest.importorskip("transformers")
     from transformers import AutoTokenizer

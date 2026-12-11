@@ -169,6 +169,7 @@ def test_a_real_workload_runs_without_a_gpu(monkeypatch):
     assert m["ok"], m["error"]
 
 
+@pytest.mark.llm
 def test_pointer_offsets_land_on_gpu_options(corpus):
     pytest.importorskip("transformers")
     from transformers import AutoTokenizer

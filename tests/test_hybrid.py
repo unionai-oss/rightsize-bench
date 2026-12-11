@@ -183,6 +183,7 @@ def test_combined_hints_and_pool():
     assert {t["variant"] for t in pooled} == {"pool-jev-pointer", "pool-jev-pointer-argmax"}
 
 
+@pytest.mark.llm
 def test_pointer_offsets_hold_with_a_hint(gpu_rows):
     """The pointer head reads each option at a fixed offset from the prompt's end;
     a stacked arm's hint must not move them (GPU spec and the combined policy)."""
