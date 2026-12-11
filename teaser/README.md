@@ -83,7 +83,9 @@ loudness-normalized), `render.js` (frames), then ffmpeg (encode, mux, poster).
   `docs/spec/`; doc and line for each in process/13), and the screens say "design
   preview". The Hugging Face Hub repos (`unionai/rightsize-bench`,
   `unionai/rightsize-trees`, `unionai/rightsize-decision-qwen3-1.7b`) are staged, not yet public; the bench end card
-  says so.
+  says so. The end card also calls out `pip install rightsizer` and
+  github.com/unionai-oss/rightsizer, labelled design preview, with a line saying
+  rightsizer is a design spec, not yet released.
 - Illustrative, not results: the `kubectl` pod table, the 64Gi-vs-2–6Gi memory chart,
   the three per-axis distributions and the 768Mi / 1 CPU / no GPU pick (the pick is
   computed from the shown distribution by expected cost, with an OOM retried at double),

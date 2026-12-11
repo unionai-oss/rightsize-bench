@@ -1105,7 +1105,7 @@ async def join_orders_catalog(
     ctx.kin.innerHTML = `<div class="endwrap"><div class="logo"><div class="mk">${LOGO}</div><div class="word grad" style="font-size:${o.size || 150}px">${o.word}</div></div>
       <div class="tag">${o.tag}</div>${o.extra || ''}${o.fine ? `<div class="fine">${o.fine}</div>` : ''}</div>`;
     const q = (sel) => ctx.kin.querySelector(sel);
-    return { mk: q('.mk'), word: q('.word'), tag: q('.tag'), extra: q('.epills'), fine: q('.fine'), lb: [...ctx.kin.querySelectorAll('.lb')], ll: q('.ll') };
+    return { mk: q('.mk'), word: q('.word'), tag: q('.tag'), extra: q('.epills'), rsz: q('.rsz'), fine: q('.fine'), lb: [...ctx.kin.querySelectorAll('.lb')], ll: q('.ll') };
   }
   function brandUpdate(st, lt, times) {
     const e = eOutExpo(seg(lt, 0, 0.6));
@@ -1119,7 +1119,7 @@ async def join_orders_catalog(
     st.mk.style.opacity = clamp(m * 1.5).toFixed(3);
     st.lb.forEach((r, i) => { const g = eOutBack(seg(lt, 0.25 + i * 0.12, 0.6 + i * 0.12)); r.style.transform = `scaleY(${g.toFixed(3)})`; r.style.transformOrigin = '50% 118px'; });
     st.ll.style.opacity = seg(lt, 0.7, 0.9).toFixed(2);
-    [[st.tag, times.tag], [st.extra, times.extra], [st.fine, times.fine]].forEach(([el, t]) => { if (el) fadeUp(el, lt, t); });
+    [[st.tag, times.tag], [st.extra, times.extra], [st.rsz, times.rsz], [st.fine, times.fine]].forEach(([el, t]) => { if (el) fadeUp(el, lt, t); });
   }
 
   // asks: the manifest's empty resources block
@@ -1436,17 +1436,18 @@ async def join_orders_catalog(
   // benchEnd: the end card
   S.benchEnd = {
     cam: () => ({ from: { fx: 0, fy: 0, z: -900, rx: 10, ry: -24, rz: 0 }, to: { fx: 0, fy: 0, z: -800, rx: 8, ry: -20, rz: 0 } }),
-    plan: () => ({ sfx: [{ t: 0, type: 'impactBig' }, { t: b(1.5), type: 'blip', v: 0.7 }, { t: b(3), type: 'blip', v: 0.9 }, { t: b(5), type: 'blip', v: 1 }] }),
+    plan: () => ({ sfx: [{ t: 0, type: 'impactBig' }, { t: b(1.5), type: 'blip', v: 0.7 }, { t: b(3), type: 'blip', v: 0.9 }, { t: b(5), type: 'blip', v: 1 }, { t: b(7), type: 'blip', v: 0.6 }] }),
     build(ctx) {
       const dots = dotsScreen(ctx, 'RightSize Bench');
-      const pills = `<div class="epills"><div class="epill"><small>PAPER</small><span>RightSize Bench</span></div><div class="epill"><small>DATASET</small><span>unionai/rightsize-bench</span></div><div class="epill"><small>MODELS</small><span>unionai/rightsize-trees<br>unionai/rightsize-decision-qwen3-1.7b</span></div></div>`;
+      const pills = `<div class="epills"><div class="epill"><small>PAPER</small><span>RightSize Bench</span></div><div class="epill"><small>DATASET</small><span>unionai/rightsize-bench</span></div><div class="epill"><small>MODELS</small><span>unionai/rightsize-trees<br>unionai/rightsize-decision-qwen3-1.7b</span></div></div>
+        <div class="rsz"><small>USE THEM WITH RIGHTSIZER · DESIGN PREVIEW</small><div class="pills"><div class="pill"><span class="ps">$ </span>pip install rightsizer</div><div class="pill">github.com/unionai-oss/rightsizer</div></div></div>`;
       const st = brandBuild(ctx, { word: 'RightSize Bench', size: 140, tag: 'Learning Kubernetes resource requests from code', extra: pills,
-        fine: 'Hugging Face Hub release staged · use them through <span style="color:#d9d2f0">rightsizer</span> (design preview)' });
+        fine: 'Hugging Face Hub release staged · rightsizer is a design spec, not yet released' });
       st.dots = dots;
       return st;
     },
     update(st, ctx) {
-      brandUpdate(st, ctx.lt, { tag: b(1.5), extra: b(3), fine: b(5) });
+      brandUpdate(st, ctx.lt, { tag: b(1.5), extra: b(3), rsz: b(5), fine: b(7) });
       dotsUpdate(st.dots, 1);
       ctx.dim = 0.82; ctx.stageBlur = 10;
       ctx.fadeOut = seg(ctx.lt, ctx.dur - 0.9, ctx.dur);
