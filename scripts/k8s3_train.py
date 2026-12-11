@@ -1,17 +1,17 @@
 """Launcher for round 26's training and analysis on the k8s-3 corpus (r4-design §1, §5).
 
-    uv run python k8s3_train.py all <run name> <corpus run> [folds=0,1,2] [nocurve] [ondemand] [rl_t4]
+    uv run python -m scripts.k8s3_train all <run name> <corpus run> [folds=0,1,2] [nocurve] [ondemand] [rl_t4]
         # the k8s-2 side + every fold + the pooled report, one driver (k8s3_train_all)
-    uv run python k8s3_train.py reference <run name> <corpus run> [ondemand]
+    uv run python -m scripts.k8s3_train reference <run name> <corpus run> [ondemand]
         # the k8s-2 side alone (stored seed-1 models, v1 / v3 trees on every evaluated row)
-    uv run python k8s3_train.py fold <run name> <corpus run> <fold> <reference run> [nocurve] [rl_t4]
+    uv run python -m scripts.k8s3_train fold <run name> <corpus run> <fold> <reference run> [nocurve] [rl_t4]
         # one fold against a reference run's picks
-    uv run python k8s3_train.py pool <run name> <fold run> [<fold run> ...]
+    uv run python -m scripts.k8s3_train pool <run name> <fold run> [<fold run> ...]
         # the pooled report (k8s3_report) over separately launched folds
-    uv run python k8s3_train.py report <run name> <out dir>
+    uv run python -m scripts.k8s3_train report <run name> <out dir>
         # an `all` or `pool` run's output -> <out dir>/<run name>.json and .md
 
-<corpus run> is a ``bench_k8s3.py corpus`` run (its output's ``corpus_uri``); the k8s-2 side is
+<corpus run> is a ``scripts/k8s3_bench.py corpus`` run (its output's ``corpus_uri``); the k8s-2 side is
 the frozen seed-1 release ``rsk-k8s-2`` and ``rt-g9-trees-2`` (``bench_private.frozen_inputs``).
 Relaunching a failed run with the same arguments resumes from the caches. Every launch is
 logged in research_log/ (CLAUDE.md).
@@ -23,7 +23,7 @@ import json
 import sys
 from pathlib import Path
 
-from bench_private import _out, frozen_inputs
+from scripts.private_holdout import _out, frozen_inputs
 from resource_tuner.bench_k8s3.train_stations import (
     k8s3_fold,
     k8s3_reference,
@@ -53,7 +53,7 @@ def _file(uri: str):
 
 
 def add_corpus(run: str):
-    """A ``bench_k8s3.py corpus`` run's corpus, by reference."""
+    """A ``scripts/k8s3_bench.py corpus`` run's corpus, by reference."""
     return _file(json.loads(_out(run))["corpus_uri"])
 
 

@@ -1,6 +1,6 @@
 """RightSizeCPU Bench as a Union factory.
 
-    flyte factory deploy bench_cpu_factory.py
+    flyte factory deploy deploy/cpu_bench_factory.py
     flyte factory materialize rightsize-cpu-bench rt-cpubench-leaderboard \
         --partition release=small-1 \
         --partition arm=static,vpa,code-rule,gbt,gbt-dist,zeroshot-27b,jev-pointer

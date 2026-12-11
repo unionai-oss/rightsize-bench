@@ -13,7 +13,7 @@ plus the resource-tuner's own eval layer:
 Server-rendered markup stays visible if the CDN is unreachable, so the
 page degrades to tables + charts rather than a blank canvas.
 
-Deploy:  uv run flyte --config .flyte/config.yaml deploy app.py lineage_app_env
+Deploy:  uv run flyte --config .flyte/config.yaml deploy deploy/apps.py lineage_app_env
 Served at https://rt-lineage-{project}-{domain}.apps.<cluster> (pinned
 subdomain, not a random one).
 """

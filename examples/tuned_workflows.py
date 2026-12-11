@@ -1,7 +1,7 @@
 """Representative tuned workflows — the auto-tuner in action across a
 realistic mix, each invoked at several input scales.
 
-    uv run flyte --config .flyte/config.yaml run tuned_workflows_demo.py workflows_demo_driver
+    uv run flyte --config .flyte/config.yaml run examples/tuned_workflows.py workflows_demo_driver
 
 Three workflow shapes (data engineering, ML training, batch inference),
 all opted in with `@tune.resources` and all declaring the same padded

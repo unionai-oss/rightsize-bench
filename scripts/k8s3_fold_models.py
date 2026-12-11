@@ -1,11 +1,11 @@
 """Refit the k8s-3 fold trees and G-9 models and publish their fitted state as artifacts.
 
-    uv run python k8s3_fold_models.py <run name>
+    uv run python -m scripts.k8s3_fold_models <run name>
 
 Reads ``rt3-train-2``'s output (every fold's corpus, ``gbt-dist`` / ``rules-sized`` arm and
 ``k8s3_g9`` npz) and launches ``fold_models.fit_fold_models``: six on-demand CPU fits (~1 h each)
 that publish ``rt3-trees-fold<k>`` and ``rt3-g9-fold<k>`` only when the refit reproduces what
-``rt3-train-2`` stored. ``hub_release.py --release k8s-3`` then stages them to the
+``rt3-train-2`` stored. ``scripts/hub_release.py --release k8s-3`` then stages them to the
 ``k8s3-fold-<k>`` branches of the trees and residual-trees repos. Log every launch (CLAUDE.md).
 """
 
@@ -17,7 +17,7 @@ import sys
 import flyte
 import flyte.io
 
-import hub_release  # noqa: F401  (initializes flyte: the repo config, or FLYTE_API_KEY in CI)
+import scripts.hub_release  # noqa: F401  (initializes flyte: the repo config, or FLYTE_API_KEY in CI)
 from resource_tuner.bench_k8s3.fold_models import fit_fold_models
 
 TRAIN = "research_log/2026-12-04-round-26-k8s3/results/rt3-train-2.json"

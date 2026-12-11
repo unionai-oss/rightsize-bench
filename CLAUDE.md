@@ -5,7 +5,10 @@ Flyte tasks, the benches (RightSizeMem / CPU / GPU / combined / k8s) that
 decide which kind of model should do it, the paper, and the Hugging Face
 release of the dataset and models. Moved out of the
 `unionai-oss/model-factory` monorepo (`model-factory-resource-tuner/`) with
-its history. Run commands from the repo root. Cluster:
+its history. Run commands from the repo root: `deploy/` holds the `flyte deploy` /
+`flyte factory deploy` entrypoints, `scripts/` the Python launchers (run as
+`uv run python -m scripts.<name>`), and `examples/` the `@tune.resources`
+demos. Cluster:
 demo.hosted.unionai.cloud, project `resource-tuner-model-factory`.
 
 ## Research log — non-negotiable
@@ -21,7 +24,7 @@ entries ride the same branch/PR as the experiment.
 
 The project declares its pipelines as Union **factories** (preview;
 needs `flyte>=2.10.0` + `flyteplugins-union>=0.12.0`). The graph lives in
-`<pkg>/factory.py`, with a thin top-level `factory.py` as the deploy
+`resource_tuner/**/factory.py`, with a thin file in `deploy/` as the deploy
 entrypoint (the CLI loads a module by path, which a package-relative import
 cannot satisfy).
 
@@ -37,7 +40,7 @@ cannot satisfy).
 - **A partition value injected into a same-named task parameter is typed.** A
   `factory.Daily` dimension arrives as a `datetime`, not a `str`.
 - **`flyte factory deploy` does not build app images.** Deploy the app env
-  once first (`flyte deploy app.py <app_env>`); on a cold registry that deploy
+  once first (`flyte deploy deploy/apps.py <app_env>`); on a cold registry that deploy
   itself fails resolving the artifact its parameter is bound to, which is
   expected — the image is built by then. Bootstrap order is
   stations → app env → factory → materialize target → materialize endpoint.

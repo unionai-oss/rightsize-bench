@@ -1,8 +1,8 @@
 """Entrypoint for deploying RightSizeMem Bench as a factory.
 
     CFG=.flyte/config.yaml
-    uv run flyte --config $CFG deploy bench.py bench_env        # stations first
-    uv run flyte --config $CFG factory deploy bench_factory.py
+    uv run flyte --config $CFG deploy deploy/mem_bench.py bench_env        # stations first
+    uv run flyte --config $CFG factory deploy deploy/mem_bench_factory.py
     uv run flyte --config $CFG factory materialize rightsize-bench rt-bench-leaderboard \
         --partition release=v1 \
         --partition arm=static,vpa,size-rule,gbt,gbt-dist,zeroshot,sft,jev --wait

@@ -2,7 +2,7 @@
 
 Everything a release needs lives in the cluster's object store (the corpus,
 every arm's predictions, the trained adapters), which the laptop cannot read.
-So staging and pushing are Flyte tasks; ``hub_release.py`` resolves a finished
+So staging and pushing are Flyte tasks; ``scripts/hub_release.py`` resolves a finished
 factory run's outputs and launches ``release``. See docs/huggingface-release.md.
 
 What gets published, under https://huggingface.co/unionai:
@@ -1033,7 +1033,7 @@ async def release(corpus: flyte.io.File, arm_dirs: list[flyte.io.Dir], arm_seeds
     each one's seed. Seed 1 goes to each model repo's ``main``; other seeds to
     branch ``seed-<k>``. Returns a JSON summary: staged paths and, when pushed, commit URLs.
 
-    Release k8s-3's extra inputs (each optional; hub_release.py resolves them):
+    Release k8s-3's extra inputs (each optional; scripts/hub_release.py resolves them):
 
     - ``g9``: ``rt-g9-trees-2``'s arrays. Adds the joint-emp read-outs, G-9, both calibrations
       (``stage_decode``), joint-emp tables in every decision repo, and the residual-trees repo.

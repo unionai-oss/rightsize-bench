@@ -1,8 +1,8 @@
 """Deploy unit for the decision-model arm's stations.
 
-    uv run flyte --config .flyte/config.yaml deploy decision.py decision_env
+    uv run flyte --config .flyte/config.yaml deploy deploy/decision.py decision_env
 
-The LLM/GRPO arm is deployed by main.py and is untouched by this one: these
+The LLM/GRPO arm is deployed by deploy/tuner.py and is untouched by this one: these
 tasks read the `tuning-task-corpus` artifact as a factory source, so the two
 arms share a corpus without sharing any code path.
 """

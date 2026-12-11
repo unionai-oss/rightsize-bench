@@ -1,19 +1,19 @@
 """Stage (and optionally push) a RightSize Bench release to the Hugging Face Hub.
 
     # dry run: stage every repo in the cluster, push nothing, print where each one is
-    uv run python hub_release.py --release k8s-2 --name rt-hub-k8s-2-stage-1
+    uv run python -m scripts.hub_release --release k8s-2 --name rt-hub-k8s-2-stage-1
 
     # push, private, after reviewing the staged repos (the staging tasks cache-hit)
-    uv run python hub_release.py --release k8s-2 --push --name rt-hub-k8s-2-push-1
+    uv run python -m scripts.hub_release --release k8s-2 --push --name rt-hub-k8s-2-push-1
 
     # make the repos public once they look right (or flip them in the Hub UI)
-    uv run python hub_release.py --release k8s-2 --push --public --name rt-hub-k8s-2-public-1
+    uv run python -m scripts.hub_release --release k8s-2 --push --public --name rt-hub-k8s-2-public-1
 
     # launch and return (CI: .github/workflows/hub-release.yml); follow the run in the console
-    uv run python hub_release.py --release k8s-2 --name rt-hub-k8s-2-stage-2 --no-wait
+    uv run python -m scripts.hub_release --release k8s-2 --name rt-hub-k8s-2-stage-2 --no-wait
 
     # everything: the k8s-2 core, round 25's additions, the k8s-3 addendum and the H-2 holdout (private)
-    uv run python hub_release.py --release k8s-3 --name rt-hub-k8s-3-stage-1
+    uv run python -m scripts.hub_release --release k8s-3 --name rt-hub-k8s-3-stage-1
 
 The release's trainings are factory runs (``RUNS``): seed 1's outputs go to each
 model repo's ``main``, seeds 2 and 3 to branches. The laptop only resolves those
@@ -68,7 +68,7 @@ EXTRAS = {"k8s-3": {
     # rt3-train-2's output (the driver's JSON): every fold's corpus, arm and k8s3_g9 paths, and the report
     "k8s3_train": "research_log/2026-12-04-round-26-k8s3/results/rt3-train-2.json",
     "private": ("rt-private-runs", "rt-private-measured", "rt-private-corpus", "rt-private-score"),
-    # the fold trees and G-9 models' fitted state (k8s3_fold_models.py: bench_k8s3.fold_models)
+    # the fold trees and G-9 models' fitted state (scripts/k8s3_fold_models.py: bench_k8s3.fold_models)
     "k8s3_models": ("rt3-trees-fold{fold}", "rt3-g9-fold{fold}"),
 }}
 ARM_TASKS = ("fit_all_arm", "rl_all_policy", "pool_all_arms", "gate_all_arms")

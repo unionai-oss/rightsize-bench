@@ -1,6 +1,6 @@
 """RightSizeGPU Bench as a Union factory.
 
-    flyte factory deploy bench_gpu_factory.py
+    flyte factory deploy deploy/gpu_bench_factory.py
     flyte factory materialize rightsize-gpu-bench rt-gpubench-leaderboard \
         --partition release=small-1 \
         --partition arm=static,vpa,size-rule,gbt,gbt-dist,zeroshot-27b,jev-pointer

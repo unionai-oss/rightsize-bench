@@ -1,6 +1,6 @@
 """The decision-arm factory: a suite of decision models over one corpus.
 
-    flyte factory deploy factory.py
+    flyte factory deploy deploy/decision_factory.py
     flyte factory materialize resource-tuner rt-decision-champion \
         --partition arm=balanced,oom-averse,oom-paranoid
 

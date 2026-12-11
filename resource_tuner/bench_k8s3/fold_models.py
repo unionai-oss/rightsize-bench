@@ -10,7 +10,7 @@ publish the fitted state only when it matches:
 
 Each is a ``kind="model"`` artifact (a Dir) that ``bench_all.hub.release`` reads to stage the
 ``k8s3-fold-<k>`` branches of ``unionai/rightsize-trees`` and ``unionai/rightsize-residual-trees``
-(``hub_release.py --release k8s-3``). Launch: ``python bench_k8s3_fold_models.py``.
+(``scripts/hub_release.py --release k8s-3``). Launch: ``python -m scripts.k8s3_fold_models``.
 """
 
 from __future__ import annotations

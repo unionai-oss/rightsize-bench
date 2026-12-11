@@ -1,6 +1,6 @@
 """Which GPU node shapes does demo.hosted actually schedule, and what do they look like?
 
-    uv run flyte --config .flyte/config.yaml run probe_gpu_shapes.py probe_all
+    uv run flyte --config .flyte/config.yaml run scripts/probes/gpu_shapes.py probe_all
 
 One pod per shape (the RightSizeGPU workload image), each reporting what
 NVML and the cgroup see: device names, usable memory, host CPUs and memory.

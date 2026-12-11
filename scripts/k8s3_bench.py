@@ -1,17 +1,17 @@
 """Run units and launcher for the k8s-3 dataset addendum (round 26).
 
-    uv run python bench_k8s3.py pilot <run name> [<tasks per family>] [families=a,b]
+    uv run python -m scripts.k8s3_bench pilot <run name> [<tasks per family>] [families=a,b]
         # 3 tasks/family x 2 runs, every active family; pilot gates; nothing published
-    uv run python bench_k8s3.py repeat <run name> [<n runs>]
+    uv run python -m scripts.k8s3_bench repeat <run name> [<n runs>]
         # test-retest: n (300) stratified runs measured twice; same-cell share per family
-    uv run python bench_k8s3.py offset <run name> [<n runs>]
+    uv run python -m scripts.k8s3_bench offset <run name> [<n runs>]
         # campaign offset: ~550 stratified k8s-2 CPU runs (rt-cpubench-corpus, release=big-1)
         # re-measured on the new harness; stored vs new label per run
-    uv run python bench_k8s3.py corpus <run name> [<tasks per family>] [nopublish] [tag=<t>]
+    uv run python -m scripts.k8s3_bench corpus <run name> [<tasks per family>] [nopublish] [tag=<t>]
         # the corpus (needs dataset.FOLD_SEED committed); publishes rt3-runs/-measured/-corpus
-    uv run python bench_k8s3.py report <run name> <out dir>
+    uv run python -m scripts.k8s3_bench report <run name> <out dir>
         # a driver run's JSON output -> <out dir>/<run name>.json and .md (research log tables)
-    uv run python bench_k8s3.py folds <seed>
+    uv run python -m scripts.k8s3_bench folds <seed>
         # print the fold draw a seed gives (local; commit the seed in dataset.FOLD_SEED before `corpus`)
 
 The tasks live in `resource_tuner/bench_k8s3/`; the design is

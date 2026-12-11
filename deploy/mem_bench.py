@@ -1,12 +1,12 @@
 """Deploy unit for RightSizeMem Bench stations.
 
     CFG=.flyte/config.yaml
-    uv run flyte --config $CFG deploy bench.py bench_env
+    uv run flyte --config $CFG deploy deploy/mem_bench.py bench_env
 
     # shake out generate -> measure on a handful of tasks
-    uv run flyte --config $CFG run bench.py bench_pilot --tasks_per_family 4
+    uv run flyte --config $CFG run deploy/mem_bench.py bench_pilot --tasks_per_family 4
 
-The factory that wires these into the full benchmark is `bench_factory.py`.
+The factory that wires these into the full benchmark is `deploy/mem_bench_factory.py`.
 """
 
 from resource_tuner.bench.envs import bench_env, bench_gpu_env, live_env, measure_big_env, measure_env  # noqa: F401

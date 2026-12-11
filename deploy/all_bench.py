@@ -1,9 +1,9 @@
 """Deploy unit for the combined RightSize Bench stations.
 
     CFG=.flyte/config.yaml
-    uv run flyte --config $CFG deploy bench_all.py allbench_env
+    uv run flyte --config $CFG deploy deploy/all_bench.py allbench_env
 
-The factory that wires these into the benchmark is `bench_all_factory.py`.
+The factory that wires these into the benchmark is `deploy/all_bench_factory.py`.
 """
 
 from resource_tuner.bench_all.envs import allbench_env  # noqa: F401

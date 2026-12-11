@@ -1,8 +1,8 @@
 """Entrypoint for deploying RightSizeGPU Bench as a factory.
 
     CFG=.flyte/config.yaml
-    uv run flyte --config $CFG deploy bench_gpu.py gpubench_env      # stations first
-    uv run flyte --config $CFG factory deploy bench_gpu_factory.py
+    uv run flyte --config $CFG deploy deploy/gpu_bench.py gpubench_env      # stations first
+    uv run flyte --config $CFG factory deploy deploy/gpu_bench_factory.py
     uv run flyte --config $CFG factory materialize rightsize-gpu-bench rt-gpubench-leaderboard \
         --partition release=small-1 --partition arm=static,vpa,gbt,gbt-dist --wait
 
