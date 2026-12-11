@@ -31,6 +31,7 @@ dev = [
     "numpy>=1.26",
     "polars>=2.0.0",
     "psutil>=7.2.2",
+    "pytest-xdist>=3.6",
     "scikit-learn>=1.5",
     "torch>=2.4",
 ]
@@ -41,3 +42,7 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# `llm` tests download Qwen/Qwen3-1.7B and need the `train` extra; they run
+# nightly (.github/workflows/nightly.yml), not per PR. `pytest -m llm` selects them.
+addopts = ["-m", "not llm"]
+markers = ["llm: downloads a Hugging Face model/tokenizer and needs the train extra (nightly only)"]

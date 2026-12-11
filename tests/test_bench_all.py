@@ -173,6 +173,7 @@ def tiny_model(tmp_path_factory):
     return str(d)
 
 
+@pytest.mark.llm
 def test_policy_offsets_land_on_options(tiny_model, corpus):
     from transformers import AutoTokenizer
 
@@ -189,6 +190,7 @@ def test_policy_offsets_land_on_options(tiny_model, corpus):
                 assert tok.decode([ids[n - 1 - off]]).strip() in o
 
 
+@pytest.mark.llm
 def test_supervised_then_rl_end_to_end(tiny_model, splits, monkeypatch):
     """train_supervised -> logits -> calibrate -> decode, then train_rl: the call shapes the T4 stations use."""
     import torch
