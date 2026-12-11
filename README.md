@@ -8,6 +8,14 @@ video (`teaser/`), and the [research log](research_log/README.md). It was
 [unionai-oss/model-factory](https://github.com/unionai-oss/model-factory)
 and was moved here with its git history.
 
+| path | what |
+|---|---|
+| `resource_tuner/` | the package: stations, factories, benches, scoring, Hub staging |
+| `deploy/` | entrypoints for `flyte deploy` / `flyte factory deploy` (one-line re-exports) |
+| `scripts/` | Python launchers, run from the repo root as `uv run python -m scripts.<name>`; `scripts/probes/` holds one-off cluster probes |
+| `examples/` | `@tune.resources` on real tasks: `uv run flyte --config .flyte/config.yaml run examples/tuned_task.py demo_driver` |
+| `tests/`, `docs/`, `paper/`, `benchmarks/`, `teaser/`, `research_log/` | tests, design and runbooks, the paper, report pages, the teaser video, the experiment log |
+
 CI (`.github/workflows/ci.yml`) runs the tests on every push/PR and, on green
 `main`, deploys the station envs and the `resource-tuner` factory to
 demo.hosted. `.github/workflows/hub-release.yml` publishes the Hugging Face
@@ -62,8 +70,8 @@ output head is the only variable.
 
 ```bash
 CFG=.flyte/config.yaml
-uv run flyte --config $CFG deploy bench.py bench_env
-uv run flyte --config $CFG factory deploy bench_factory.py
+uv run flyte --config $CFG deploy deploy/mem_bench.py bench_env
+uv run flyte --config $CFG factory deploy deploy/mem_bench_factory.py
 uv run flyte --config $CFG factory materialize rightsize-bench rt-bench-leaderboard \
     --partition release=v1 \
     --partition arm=static,vpa,size-rule,gbt,gbt-dist,zeroshot-27b,sft,jev,jev-pointer,jev-num --wait
@@ -167,15 +175,15 @@ uv sync                       # unit tests only
 uv run pytest
 
 CFG=.flyte/config.yaml        # demo.hosted, project resource-tuner-model-factory
-uv run flyte --config $CFG deploy main.py driver_env       # stations + triggers
-uv run flyte --config $CFG deploy app.py lineage_app_env   # dashboard
+uv run flyte --config $CFG deploy deploy/tuner.py driver_env       # stations + triggers
+uv run flyte --config $CFG deploy deploy/apps.py lineage_app_env   # dashboard
 
 # E2E smoke: corpus -> 10 GRPO steps on a T4 -> eval incl. real episodes
-uv run flyte --config $CFG run main.py tuner_pipeline --profile_name smoke
+uv run flyte --config $CFG run deploy/tuner.py tuner_pipeline --profile_name smoke
 
 # teacher-generated corpus (wakes the 27B llama.cpp app from zero; the
 # merged corpus fires train-on-new-corpus when triggers are active)
-uv run flyte --config $CFG run main.py synthetic_data_release --n_tasks 10
+uv run flyte --config $CFG run deploy/tuner.py synthetic_data_release --n_tasks 10
 ```
 
 ## Decision arm: a factory over the action grid
@@ -217,8 +225,8 @@ version.
 
 ```bash
 CFG=.flyte/config.yaml
-uv run flyte --config $CFG deploy decision.py decision_env
-uv run flyte --config $CFG factory deploy factory.py
+uv run flyte --config $CFG deploy deploy/decision.py decision_env
+uv run flyte --config $CFG factory deploy deploy/decision_factory.py
 
 # the full frontier, three arms in parallel
 uv run flyte --config $CFG factory materialize resource-tuner rt-decision-champion \

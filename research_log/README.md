@@ -15,6 +15,34 @@ Conventions:
 - New entries: copy the structure of an existing entry — context, run
   table, findings, code changes, links. Add the entry here.
 
+## Paths in older entries (2026-12-11 note)
+
+Entries up to 2026-12-10 were written when this code was
+`model-factory-resource-tuner/` in unionai-oss/model-factory, with every
+entrypoint at the top level. The entries are left as written. To rerun one of
+their commands, use the new path:
+
+| old | new |
+|---|---|
+| `main.py` | `deploy/tuner.py` |
+| `decision.py` | `deploy/decision.py` |
+| `factory.py` | `deploy/decision_factory.py` |
+| `bench.py`, `bench_factory.py` | `deploy/mem_bench.py`, `deploy/mem_bench_factory.py` |
+| `bench_cpu.py`, `bench_cpu_factory.py` | `deploy/cpu_bench.py`, `deploy/cpu_bench_factory.py` |
+| `bench_gpu.py`, `bench_gpu_factory.py` | `deploy/gpu_bench.py`, `deploy/gpu_bench_factory.py` |
+| `bench_all.py`, `bench_all_factory.py` | `deploy/all_bench.py`, `deploy/all_bench_factory.py` |
+| `bench_k8s_factory.py` | `deploy/k8s_bench_factory.py` |
+| `app.py`, `tune_app.py` | `deploy/apps.py` |
+| `python hub_release.py ...` | `python -m scripts.hub_release ...` |
+| `python bench_k8s3.py ...` | `python -m scripts.k8s3_bench ...` |
+| `python k8s3_train.py ...` | `python -m scripts.k8s3_train ...` |
+| `python k8s3_fold_models.py ...` | `python -m scripts.k8s3_fold_models ...` |
+| `python bench_private.py ...` | `python -m scripts.private_holdout ...` |
+| `bench_k8s_probe.py` | `scripts/probes/k8s.py` |
+| `probe_gpu_shapes.py` | `scripts/probes/gpu_shapes.py` |
+| `tuned_demo.py`, `tuned_workflows_demo.py` | `examples/tuned_task.py`, `examples/tuned_workflows.py` |
+| `probe_public_teacher.py` | removed (a temporary diagnostic; round 3) |
+
 ## Entries
 
 | date | entry | tl;dr |

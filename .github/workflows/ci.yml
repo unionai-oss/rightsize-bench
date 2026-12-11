@@ -67,12 +67,12 @@ jobs:
           # driver_env depends_on the trainer + harness envs, so the LLM arm
           # ships as one unit.
           - unit: resource-tuner
-            file: main.py
+            file: deploy/tuner.py
             env: driver_env
           # The decision arm's stations are a separate deploy unit: its env is
           # outside driver_env's dependency closure on purpose (CPU torch).
           - unit: resource-tuner-decision
-            file: decision.py
+            file: deploy/decision.py
             env: decision_env
     concurrency:
       group: deploy-${{ matrix.unit }}
@@ -144,4 +144,4 @@ jobs:
       # Deploy only: a materialization is an experiment and belongs in a
       # research-log round, not in CI.
       - name: Deploy factory resource-tuner
-        run: uv run flyte --config .flyte/config.yaml factory deploy factory.py
+        run: uv run flyte --config .flyte/config.yaml factory deploy deploy/decision_factory.py

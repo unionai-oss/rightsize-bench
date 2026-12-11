@@ -1,4 +1,4 @@
-"""Round 26, k8s-3: the training and analysis tasks (r4-design §5). Launched by ``k8s3_train.py``.
+"""Round 26, k8s-3: the training and analysis tasks (r4-design §5). Launched by ``scripts/k8s3_train.py``.
 
 Why a driver and not the factory: ``rightsize-k8s-bench`` reads its corpus from the ``rt-*bench``
 sources through ``join_corpora``, fits gbt-dist on features v1, draws the LM rows with

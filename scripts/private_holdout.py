@@ -1,12 +1,12 @@
 """Run units and launcher for H-2, the private holdout (round 25).
 
-    uv run python bench_private.py corpus <run name> [<tasks per family> [nopublish]]
+    uv run python -m scripts.private_holdout corpus <run name> [<tasks per family> [nopublish]]
         # generate -> measure (RightSizeCPU big-1 pairs) -> k8s-2 rows; publishes rt-private-*
-    uv run python bench_private.py dry <run name> <n test runs> [ondemand] [small]
+    uv run python -m scripts.private_holdout dry <run name> <n test runs> [ondemand] [small]
         # the sealed scorer on n k8s-2 test runs (+ twins), with reproduction checks; not private
-    uv run python bench_private.py look <run name> <corpus run name> [ondemand] [small]
+    uv run python -m scripts.private_holdout look <run name> <corpus run name> [ondemand] [small]
         # THE look: the sealed scorer on the private corpus; publishes rt-private-score
-    uv run python bench_private.py report <score run name> <out dir>
+    uv run python -m scripts.private_holdout report <score run name> <out dir>
         # the look's aggregates (inline output, no per-pod row) -> <out dir>/h2-score.json, h2-score.md
 
 The tasks live in `resource_tuner/bench_private/`. The protocol is fixed by

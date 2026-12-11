@@ -1,6 +1,6 @@
 """The PRD's adoption surface, verbatim: one decorator opts a task in.
 
-    uv run flyte --config .flyte/config.yaml run tuned_demo.py demo_driver
+    uv run flyte --config .flyte/config.yaml run examples/tuned_task.py demo_driver
 
 `demo_workload` declares a deliberately generous prior on its env; the
 `@tune.resources` decorator intercepts the driver's invocation, asks the

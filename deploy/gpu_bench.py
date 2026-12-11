@@ -1,12 +1,12 @@
 """Deploy unit for RightSizeGPU Bench stations.
 
     CFG=.flyte/config.yaml
-    uv run flyte --config $CFG deploy bench_gpu.py gpubench_env
+    uv run flyte --config $CFG deploy deploy/gpu_bench.py gpubench_env
 
     # shake out generate -> measure on one task per family
-    uv run flyte --config $CFG run bench_gpu.py gpu_pilot
+    uv run flyte --config $CFG run deploy/gpu_bench.py gpu_pilot
 
-The factory that wires these into the benchmark is `bench_gpu_factory.py`.
+The factory that wires these into the benchmark is `deploy/gpu_bench_factory.py`.
 """
 
 from resource_tuner.bench.gpu_stations import train_llm_arm  # noqa: F401

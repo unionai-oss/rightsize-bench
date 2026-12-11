@@ -1,4 +1,4 @@
-"""hub_release.py authenticates with FLYTE_API_KEY when it is set (CI), and from the config otherwise.
+"""scripts/hub_release.py authenticates with FLYTE_API_KEY when it is set (CI), and from the config otherwise.
 
 ``flyte.init_from_config`` ignores FLYTE_API_KEY (only the CLI reads it), so in CI the script fell
 back to the browser login and hung (hub-release run 48168708990).
@@ -24,7 +24,7 @@ def _load(monkeypatch, api_key: str | None) -> list[tuple[str, dict]]:
     else:
         monkeypatch.setenv("FLYTE_API_KEY", api_key)
     monkeypatch.chdir(ROOT)
-    spec = importlib.util.spec_from_file_location("hub_release_under_test", ROOT / "hub_release.py")
+    spec = importlib.util.spec_from_file_location("hub_release_under_test", ROOT / "scripts/hub_release.py")
     spec.loader.exec_module(importlib.util.module_from_spec(spec))
     return calls
 

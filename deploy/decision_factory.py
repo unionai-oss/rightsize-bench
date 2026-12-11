@@ -1,8 +1,8 @@
 """Entrypoint for deploying the decision-arm factory.
 
     CFG=.flyte/config.yaml
-    uv run flyte --config $CFG deploy decision.py decision_env
-    uv run flyte --config $CFG factory deploy factory.py
+    uv run flyte --config $CFG deploy deploy/decision.py decision_env
+    uv run flyte --config $CFG factory deploy deploy/decision_factory.py
 
     # full suite over the cost-asymmetry frontier
     uv run flyte --config $CFG factory materialize resource-tuner rt-decision-champion \

@@ -1,6 +1,6 @@
 """RightSizeMem Bench as a Union factory.
 
-    flyte factory deploy bench_factory.py
+    flyte factory deploy deploy/mem_bench_factory.py
     flyte factory materialize rightsize-bench rt-bench-leaderboard \
         --partition release=v1 \
         --partition arm=static,vpa,size-rule,gbt,gbt-dist,zeroshot-27b,zeroshot,sft,jev,jev-pointer

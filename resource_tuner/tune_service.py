@@ -14,7 +14,7 @@ tuner checkpoint:
 - recent proposal records are visible at /records (in-memory; the durable
   record is the tuning-ab-report artifact the experiment publishes).
 
-Deploy:  uv run flyte --config .flyte/config.yaml deploy tune_app.py tune_service_env
+Deploy:  uv run flyte --config .flyte/config.yaml deploy deploy/apps.py tune_service_env
 """
 
 from __future__ import annotations

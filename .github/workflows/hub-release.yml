@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Release (a key of RUNS in hub_release.py)"
+        description: "Release (a key of RUNS in scripts/hub_release.py)"
         required: true
         type: choice
         options: [k8s-2, k8s-3]

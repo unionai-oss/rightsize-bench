@@ -1,13 +1,13 @@
 """resource-tuner deploy unit.
 
     CFG=.flyte/config.yaml
-    uv run flyte --config $CFG deploy main.py driver_env
+    uv run flyte --config $CFG deploy deploy/tuner.py driver_env
 
     # E2E smoke (corpus -> GRPO train on T4 -> eval + real cluster episodes):
-    uv run flyte --config $CFG run main.py tuner_pipeline --profile_name smoke
+    uv run flyte --config $CFG run deploy/tuner.py tuner_pipeline --profile_name smoke
 
     # stations individually:
-    uv run flyte --config $CFG run main.py build_task_corpus --profile_name smoke
+    uv run flyte --config $CFG run deploy/tuner.py build_task_corpus --profile_name smoke
 """
 
 from resource_tuner.environment.harness import harness_env, run_generated  # noqa: F401

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launches hub_release.py for .github/workflows/hub-release.yml.
+# Launches scripts/hub_release.py for .github/workflows/hub-release.yml.
 # Reads RELEASE, MODE, RUN_NAME, ABLATIONS, WAIT, INPUTS_FROM (optional) and FLYTE_API_KEY from the
 # environment; run from the repo root.
 set -euo pipefail
@@ -31,5 +31,5 @@ if [[ -n "${INPUTS_FROM:-}" ]]; then
   args+=(--inputs-from "${INPUTS_FROM}")
 fi
 
-echo "hub_release.py ${args[*]}"
-uv run python -u hub_release.py "${args[@]}"
+echo "scripts/hub_release.py ${args[*]}"
+uv run python -u -m scripts.hub_release "${args[@]}"

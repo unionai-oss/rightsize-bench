@@ -7,7 +7,7 @@ corpora, the predictions and the trained adapters live in the cluster's object
 store and the laptop cannot read it. The code is in
 `resource_tuner/bench_all/hub.py` (tasks and tables), `hub_cards.py` (the
 README cards), `hub_pointer.py` (the inference file each model repo ships)
-and `hub_release.py` (the driver). Tests: `tests/test_hub.py`.
+and `scripts/hub_release.py` (the driver). Tests: `tests/test_hub.py`.
 
 ## Status (2026-12-09)
 
@@ -20,7 +20,7 @@ and `hub_release.py` (the driver). Tests: `tests/test_hub.py`.
 - **The k8s-2 core is implemented** end to end (section A below).
 - **Release `k8s-3` stages everything else** (2026-12-09): round 25's additions
   (section B), the k8s-3 addendum (section C) and the H-2 holdout as a
-  **private** repo (section D). `hub_release.py --release k8s-3`; first staging
+  **private** repo (section D). `scripts/hub_release.py --release k8s-3`; first staging
   run `rt-hub-k8s-3-stage-1`. Not yet pushed. Log:
   `research_log/2026-12-09-hub-release-k8s-3.md`.
 - **Two decisions changed what the release should say.** Round 25 found that
@@ -30,7 +30,7 @@ and `hub_release.py` (the driver). Tests: `tests/test_hub.py`.
 
 ## What gets published
 
-### A. k8s-2 core: implemented (`hub_release.py --release k8s-2`)
+### A. k8s-2 core: implemented (`scripts/hub_release.py --release k8s-2`)
 
 | repo | type | contents |
 |---|---|---|
@@ -103,10 +103,10 @@ rows and v3 features; the fits are deterministic), checks each refit against
 when the check passes:
 
 ```bash
-uv run python k8s3_fold_models.py rt3-foldfit-<n>   # six on-demand CPU fits, ~1 h each
+uv run python -m scripts.k8s3_fold_models rt3-foldfit-<n>   # six on-demand CPU fits, ~1 h each
 ```
 
-`hub_release.py --release k8s-3` reads those artifacts and stages them to
+`scripts/hub_release.py --release k8s-3` reads those artifacts and stages them to
 branch `k8s3-fold-<k>` of `rightsize-trees` and `rightsize-residual-trees`
 (`--no-fold-trees` skips them).
 
@@ -121,7 +121,7 @@ families. Publish it as release `k8s-3`: same repos, new configs, a new tag.
 |---|---|---|---|
 | **k8s-3 corpus**: generated runs, measurements, rows in the k8s-2 format with a `fold` column | dataset configs `k8s3_pods`, `k8s3_features` (v3), `k8s3_runs`; tag `k8s-3` | artifacts `rt3-runs`, `rt3-measured`, `rt3-corpus` (published by `rt3-corpus-2`/`-3`; 21 L40S shards lost and accepted) | a `stage_dataset_k8s3` task (or a `release="k8s-3"` branch in `stage_dataset`) for the new label columns, v3 features and folds. Keep the k8s-2 configs unchanged so `revision="k8s-2"` and `main` agree on them |
 | **k8s-3 leaderboard** (Q-A/Q-B/Q-C, all 33 held-out families, k8s-2 test and unseen) | `k8s3_leaderboard` config | `rt3-train-2`'s pooled report; committed copy `research_log/2026-12-04-round-26-k8s3/results/rt3-train-2.json` | small: the JSON is local |
-| **k8s-3 models**: per fold, the trees (`k8s3_cpu_arm`), G-9 residual (`k8s3_g9`), 1.7B decision model (`k8s3_chunk`×6 → `k8s3_finalize`), RL (`k8s3_rl`), pool and gate | **decision**: see below | `rt3-train-2` outputs. A decision arm dir's `meta.model_dir` points at the adapter, unlike k8s-2 arm dirs, which hold it | `hub_release.py`'s `RUNS` assumes one run per seed with k8s-2 arm tasks. k8s-3 needs its own collector: one run, three folds, task names `k8s3_*`, and `stage_pointer` following `meta.model_dir` (the same gap that blocked the H-2 second look) |
+| **k8s-3 models**: per fold, the trees (`k8s3_cpu_arm`), G-9 residual (`k8s3_g9`), 1.7B decision model (`k8s3_chunk`×6 → `k8s3_finalize`), RL (`k8s3_rl`), pool and gate | **decision**: see below | `rt3-train-2` outputs. A decision arm dir's `meta.model_dir` points at the adapter, unlike k8s-2 arm dirs, which hold it | `scripts/hub_release.py`'s `RUNS` assumes one run per seed with k8s-2 arm tasks. k8s-3 needs its own collector: one run, three folds, task names `k8s3_*`, and `stage_pointer` following `meta.model_dir` (the same gap that blocked the H-2 second look) |
 
 **No k8s-3 model was trained on all 33 families.** Each fold model holds out
 a third of them, and that is what the paper evaluates. The options:
@@ -233,7 +233,7 @@ Actions tab ("Hugging Face release" → "Run workflow"). Its inputs are
 experiment, so it never runs on a push.
 
 - Each run first runs `tests/test_hub.py`, then calls
-  `.github/scripts/hub-release.sh`, which calls `hub_release.py`.
+  `.github/scripts/hub-release.sh`, which calls `scripts/hub_release.py`.
 - `stage` runs without approval. `push` and `public` run in the `huggingface`
   environment, so a reviewer approves the upload after checking the staged
   repos (step 2).
@@ -248,7 +248,7 @@ experiment, so it never runs on a push.
 A new release (k8s-3) also needs its key added to the workflow's `release`
 choices.
 
-The run outputs `hub_release.py` collects can expire: on 2026-12-10
+The run outputs `scripts/hub_release.py` collects can expire: on 2026-12-10
 `rsk-k8s-2`'s `join_corpora` `outputs.pb` was gone, so collecting failed
 before launch. Set `inputs_from` (`--inputs-from <run>`) to a previous release
 run of the same release, e.g. `rt-hub-k8s-3-push-2`: the new run reuses its
@@ -269,12 +269,12 @@ dataset card's `configs:` lists them.
 
 ```bash
 # from the repo root
-uv run python -u hub_release.py --release k8s-2 --name rt-hub-k8s-2-stage-<n>
+uv run python -u -m scripts.hub_release --release k8s-2 --name rt-hub-k8s-2-stage-<n>
 ```
 
 Run it unbuffered and never pipe it through `tail`: stage-1 sat invisible for
 45 minutes that way. The driver finds the release's three training runs
-(`RUNS` in `hub_release.py`: `rsk-k8s-2`, `-s2`, `-s3`), collects their
+(`RUNS` in `scripts/hub_release.py`: `rsk-k8s-2`, `-s2`, `-s3`), collects their
 corpus and arm outputs, and launches `hub.release` with `push_to_hub=False`.
 That fans out:
 
@@ -299,7 +299,7 @@ repo's staged directory.
 For k8s-3 (after its collector exists):
 
 ```bash
-uv run python -u hub_release.py --release k8s-3 --name rt-hub-k8s-3-stage-<n>
+uv run python -u -m scripts.hub_release --release k8s-3 --name rt-hub-k8s-3-stage-<n>
 ```
 
 ## 2. Review what was staged
@@ -328,7 +328,7 @@ output and check:
 ## 3. Push, private
 
 ```bash
-uv run python -u hub_release.py --release k8s-2 --push --name rt-hub-k8s-2-push-<n>
+uv run python -u -m scripts.hub_release --release k8s-2 --push --name rt-hub-k8s-2-push-<n>
 ```
 
 The staging tasks cache-hit, so this only uploads. `main` is pushed before the
@@ -351,7 +351,7 @@ Push k8s-3 the same way (`--release k8s-3`) after k8s-2 is checked, so that
 ## 4. Make it public
 
 ```bash
-uv run python hub_release.py --release k8s-2 --push --public --name rt-hub-k8s-2-public-<n>
+uv run python -m scripts.hub_release --release k8s-2 --push --public --name rt-hub-k8s-2-public-<n>
 ```
 
 `create_repo(..., exist_ok=True)` does not change an existing repo's

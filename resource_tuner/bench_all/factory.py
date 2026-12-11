@@ -1,6 +1,6 @@
 """RightSize Bench (all three benches at once) as a Union factory.
 
-    flyte factory deploy bench_all_factory.py
+    flyte factory deploy deploy/all_bench_factory.py
     flyte factory materialize rightsize-all-bench rt-allbench-leaderboard \
         --partition release=big-1 \
         --partition arm=static,rules,gbt-dist,zeroshot-27b,jev-pointer
