@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img alt="RightSize Bench" src="docs/assets/logo-light.svg" width="480">
+  </picture>
+</p>
+
 # RightSize Bench
 
 RightSize benchmark: accurately provision compute requirements for your
