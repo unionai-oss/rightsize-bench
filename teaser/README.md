@@ -17,7 +17,7 @@ Three generated teaser cuts:
   the earlier cuts about the model used on its own or through `rightsizer`.
 
 All are 1080p30, H.264 + AAC, about -14 LUFS, with a poster PNG each. `process/` has
-the ideation, storyboards, critiques and checks (09–13 are the bench cut; 12 is the two-models revision, 13 the platforms act and dollars-first results).
+the ideation, storyboards, critiques and checks (09–14 are the bench cut; 12 is the two-models revision, 13 the platforms act and dollars-first results, 14 its own music).
 
 Everything is generated: the scenes are HTML/CSS rendered frame by frame in
 headless Chromium, and the music and SFX are synthesized in numpy. There are
@@ -49,7 +49,9 @@ loudness-normalized), `render.js` (frames), then ffmpeg (encode, mux, poster).
 - `src/scenes.js`: the shots; each one's DOM is a pure function of time.
 - `src/engine.js`: camera, depth of field, light leaks, grain, captions, lower thirds.
 - `src/scene.html`: layers and styles.
-- `src/audio.py`: the darksynth track (A harmonic minor, Am–Fmaj7–Dm7–E7) and SFX.
+- `src/audio.py`: two tracks and the SFX. The 30 s and 60 s cuts use the darksynth
+  (A harmonic minor, Am–Fmaj7–Dm7–E7, four-on-the-floor). The bench cut uses a half-time
+  night-garage track (E♭ minor, Ebm9–Abm9–Bmaj7#11–Bbm7, FM keys and mallets; `process/14`).
   Section kinds: intro, half, build, verse, groove, riser, drop, break, fill, outro, coda.
 
 ## Content notes

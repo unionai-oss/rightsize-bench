@@ -2,8 +2,10 @@
 
     uv run --with numpy --with scipy python audio.py 60   -> ../out/audio-60.wav (48 kHz stereo, ~-14 LUFS)
 
-Everything is generated here: an original 128 BPM darksynth track in A harmonic minor (Am-F-Dm-E), drums, reese bass,
-dark pads, pulse arps, a lead riff, risers and impacts, plus UI/keyboard SFX placed on the video's events.
+Everything is generated here, on a 128 BPM bar grid. The 30 s and 60 s cuts get a darksynth track in A harmonic minor
+(Am-F-Dm-E: drums, reese bass, dark pads, pulse arps, a lead riff). The 150 s bench cut gets a half-time night-garage
+track in E-flat minor (compose_halftime: 2-step drums, FM sub bass, FM keys and mallets, a formant lead); see
+STYLE. Both share the risers, impacts and the UI/keyboard SFX placed on the video's events.
 """
 
 import json
@@ -311,12 +313,12 @@ def sfx_blip(v):
     return x * 0.3
 
 
-def sfx_chime():
-    """Dark 'locked' confirm: inharmonic FM bell on A3 + E4 with a sub thump."""
+def sfx_chime(f1=220.0, f2=329.6):
+    """Dark 'locked' confirm: inharmonic FM bell on the track's tonic + fifth (A3 + E4 by default) with a sub thump."""
     d = 1.4
     t = t_(d)
     x = 0
-    for f, a in [(220.0, 0.6), (329.6, 0.45)]:
+    for f, a in [(f1, 0.6), (f2, 0.45)]:
         mod = np.sin(2 * np.pi * f * 1.414 * t) * 3.0 * np.exp(-t / 0.25)
         x = x + a * np.sin(2 * np.pi * f * t + mod) * np.exp(-t / 0.5)
     thump = np.sin(2 * np.pi * (55 + 40 * np.exp(-t / 0.02)) * t) * np.exp(-t / 0.15)
@@ -369,11 +371,11 @@ def sfx_sweep(d):
     return x * np.clip(t / 0.05, 0, 1) * np.clip((d - t) / 0.05, 0, 1) * 0.16
 
 
-def riser(d):
+def riser(d, base=110.0):
     t = t_(d)
     nz = sweep_filter(noise(d), lambda s: 300 * (40 ** (s / d)), kind="lowpass", block=256)
     nz = filt(nz, "highpass", 150)
-    f = 110 * (8 ** (t / d))
+    f = base * (8 ** (t / d))
     ph = 2 * np.pi * np.cumsum(f) / SR
     tone = (np.sin(ph) + 0.4 * np.sin(2.01 * ph)) * 0.25
     amp = (t / d) ** 2
@@ -381,10 +383,10 @@ def riser(d):
 
 
 # ---------------- arrangement ----------------
-def build(ev):
-    dur, BEAT, BAR = ev["duration"], ev["beat"], ev["bar"]
-    n = int(dur * SR)
-    drums, bass, music, lead, fx, sfx = (Bus(n) for _ in range(6))
+def compose_darksynth(ev, n):
+    """The 30 s / 60 s cuts' track: four-on-the-floor darksynth in A harmonic minor."""
+    BEAT, BAR = ev["beat"], ev["bar"]
+    drums, bass, music, lead, fx = (Bus(n) for _ in range(5))
     K, C, HC, HO, SN, CR, CL = kick(), clap(), hat(), hat(True), snare(), crash(), clank()
     kicks = []
     cut_curve = []  # (start, end, f0, f1) for the pad/arp lowpass
@@ -527,7 +529,361 @@ def build(ev):
     music.x *= sc
     bass.x *= sc
     lead.x *= 0.5 + 0.5 * sc
+    return dict(drums=drums, bass=bass, music=music, lead=lead, fx=fx, chime=(220.0, 329.6),
+                music_delay=(BEAT * 0.75, 0.4), music_verb=(2.6, 0.28), lead_delay=(BEAT * 0.75, 0.35), lead_verb=(2.4, 0.3),
+                drum_verb=(1.2, 0.1), gains=dict(drums=0.9, bass=0.85, music=0.5, lead=0.55))
 
+
+# ---------------- the bench cut's track: half-time night garage in E-flat minor ----------------
+# Same 128 BPM bar grid as the picture, but felt at half time: a 2-step kick, one snare per bar on beat 3, swung
+# hats and shaker, FM electric-piano stabs, FM mallets on a dotted-8th (3-over-4) line, an FM sub bass on a 3-3-2
+# rhythm and a vowel-formant lead. Nothing shared with the darksynth but the SFX: no saws, no reese, no
+# four-on-the-floor, no harmonic-minor V7.
+
+def fm(fc, dur, ratio, index, tau_i, phase=0.0):
+    """Two-operator FM: a sine carrier at fc, modulated at fc*ratio with an index decaying over tau_i."""
+    t = t_(dur)
+    mod = (index * np.exp(-t / tau_i)) * np.sin(2 * np.pi * fc * ratio * t)
+    return np.sin(2 * np.pi * fc * t + mod + phase)
+
+
+def tri(freq, dur, phase=0.0):
+    return 2 * np.abs(saw(freq, dur, phase)) - 1
+
+
+def kick_808():
+    """Round, deep half-time kick: long sine boom, soft knock, light saturation (not the darksynth's hard kick)."""
+    d = 0.7
+    t = t_(d)
+    f = 47 + 105 * np.exp(-t / 0.028)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.3)
+    knock = np.sin(2 * np.pi * 125 * t) * np.exp(-t / 0.012) * 0.35
+    return np.tanh(1.5 * (body + knock)) * 0.9
+
+
+def snare_room():
+    """Snare + clap with a short, natural room (no gated tail)."""
+    d = 0.5
+    t = t_(d)
+    tone = np.sin(2 * np.pi * (207.7 + 50 * np.exp(-t / 0.008)) * t) * np.exp(-t / 0.05) * 0.55
+    body = filt(noise(d), "bp", (1400, 8000)) * np.exp(-t / 0.11) * 0.7
+    x = np.zeros(int(d * SR))
+    for off in (0, 0.011, 0.023):
+        s = int(off * SR)
+        b = noise(0.03) * np.exp(-t_(0.03) / 0.006)
+        x[s:s + len(b)] += b
+    clp = filt(x, "bp", (900, 3500))
+    return np.tanh(1.2 * (tone + body + clp)) * 0.8
+
+
+def rim():
+    d = 0.08
+    t = t_(d)
+    x = np.sin(2 * np.pi * 1650 * t) * np.exp(-t / 0.007) + 0.6 * np.sin(2 * np.pi * 510 * t) * np.exp(-t / 0.012)
+    return (x + filt(noise(d), "bp", (2000, 7000)) * np.exp(-t / 0.003) * 0.5) * 0.45
+
+
+def hat_soft(open_=False):
+    """Plain band-passed noise hats, airy (the darksynth's are ring-modulated metal)."""
+    d = 0.3 if open_ else 0.05
+    t = t_(d)
+    return filt(noise(d), "bp", (7500, 15000)) * np.exp(-t / (0.09 if open_ else 0.012)) * (0.4 if open_ else 0.5)
+
+
+def shaker():
+    d = 0.09
+    t = t_(d)
+    return filt(noise(d), "bp", (3500, 10000)) * np.clip(t / 0.012, 0, 1) * np.exp(-t / 0.03) * 0.35
+
+
+def tom(freq):
+    d = 0.45
+    t = t_(d)
+    f = freq * (1 + 0.6 * np.exp(-t / 0.025))
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.2)
+    return np.tanh(1.3 * (x + filt(noise(d), "lowpass", 2500) * np.exp(-t / 0.01) * 0.3)) * 0.7
+
+
+def wash():
+    """Soft cymbal wash for section heads."""
+    d = 3.0
+    t = t_(d)
+    return filt(noise(d), "bp", (4000, 15000)) * np.clip(t / 0.01, 0, 1) * np.exp(-t / 1.1) * 0.35
+
+
+_fmb_cache = {}
+
+
+def fm_bass(freq, dur):
+    """FM sub bass: a sine with a short growl of FM on the attack, then a clean sub."""
+    key = (round(freq, 2), round(dur, 4))
+    if key not in _fmb_cache:
+        t = t_(dur)
+        x = fm(freq, dur, 1.0, 3.2, 0.05) * 0.8 + 0.5 * np.sin(2 * np.pi * freq * t)
+        x = filt(np.tanh(1.6 * x), "lowpass", 1100)
+        _fmb_cache[key] = x * np.clip(t / 0.003, 0, 1) * np.clip((dur - t) / 0.02, 0, 1)
+    return _fmb_cache[key]
+
+
+_ep_cache = {}
+
+
+def ep(freq, dur):
+    """FM electric piano: a 1:1 body with a bright 14:1 tine on the attack and a slow tremolo."""
+    key = (round(freq, 2), round(dur, 4))
+    if key not in _ep_cache:
+        t = t_(dur)
+        body = fm(freq, dur, 1.0, 1.8, 0.2) * np.exp(-t / 0.7)
+        tine = fm(freq, dur, 14.0, 1.2, 0.015) * np.exp(-t / 0.04) * 0.25
+        trem = 1 + 0.18 * np.sin(2 * np.pi * 4.2 * t)
+        _ep_cache[key] = (body + tine) * trem * np.clip(t / 0.003, 0, 1) * np.clip((dur - t) / 0.05, 0, 1)
+    return _ep_cache[key]
+
+
+_mal_cache = {}
+
+
+def mallet(freq):
+    """FM marimba-ish mallet: a fast-decaying 4:1 bar partial over a sine body, with a knock."""
+    key = round(freq, 2)
+    if key not in _mal_cache:
+        d = 0.6
+        t = t_(d)
+        x = fm(freq, d, 4.0, 2.0, 0.012) * np.exp(-t / 0.22)
+        x += 0.25 * np.sin(2 * np.pi * freq * 3.93 * t) * np.exp(-t / 0.03)
+        x += filt(noise(d), "bp", (800, 3000)) * np.exp(-t / 0.004) * 0.15
+        _mal_cache[key] = x * np.clip(t / 0.001, 0, 1)
+    return _mal_cache[key]
+
+
+def warm_pad(freq, dur):
+    """Soft triangle pad with a sine an octave down (no saws)."""
+    x = sum(tri(freq * (1 + d), dur, rng.random()) for d in (-0.004, 0.0, 0.004)) / 3
+    return x + 0.3 * np.sin(2 * np.pi * freq / 2 * t_(dur))
+
+
+def vox_lead(freq, dur):
+    """Vowel-formant lead ('ah'): a saw with a scoop into the note and delayed vibrato, through three formants."""
+    t = t_(dur)
+    scoop = 2 ** (-np.exp(-t / 0.04) / 12)
+    vib = 1 + 0.005 * np.sin(2 * np.pi * 5.2 * t) * np.clip((t - 0.2) / 0.25, 0, 1)
+    ph = np.cumsum(freq * scoop * vib) / SR
+    x = sum(2 * ((ph * (1 + d) + o) % 1.0) - 1 for d, o in [(-0.004, 0.2), (0.004, 0.7)]) / 2
+    y = filt(x, "bp", (650, 950)) + 0.7 * filt(x, "bp", (1050, 1350)) + 0.3 * filt(x, "bp", (2400, 2900))
+    env = np.clip(t / 0.03, 0, 1) * np.clip((dur - t) / 0.08, 0, 1)
+    return y * env * 2.2
+
+
+def organ(freq, dur):
+    """Low organ drone (sine + 2nd + 3rd harmonics) with a slow swell, for intro and breaks."""
+    t = t_(dur)
+    x = np.sin(2 * np.pi * freq * t) + 0.4 * np.sin(2 * np.pi * 2 * freq * t) + 0.15 * np.sin(2 * np.pi * 3 * freq * t)
+    return x * (0.8 + 0.2 * np.sin(2 * np.pi * 0.2 * t)) * np.clip(t / 0.4, 0, 1) * np.clip((dur - t) / 0.1, 0, 1)
+
+
+def air(dur):
+    """Slow-breathing mid-band noise (the darksynth has hiss-and-crackle rain instead)."""
+    t = t_(dur)
+    return filt(noise(dur), "bp", (350, 2800)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.27 * t + rng.random() * 6)) * 0.07
+
+
+# i - iv - VI - v in E-flat minor (sharps spelling): Ebm9 - Abm(add9) - Bmaj7#11 - Bbm7. A minor v, no leading tone.
+H_CHORDS = [
+    ("D#", [("D#", 3), ("F#", 3), ("A#", 3), ("C#", 4), ("F", 4)]),
+    ("G#", [("D#", 3), ("F#", 3), ("G#", 3), ("B", 3), ("A#", 4)]),
+    ("B", [("F#", 3), ("A#", 3), ("B", 3), ("D#", 4), ("F", 4)]),
+    ("A#", [("F", 3), ("G#", 3), ("A#", 3), ("C#", 4)]),
+]
+H_ROOT = {"D#": ("D#", 2), "G#": ("G#", 1), "B": ("B", 1), "A#": ("A#", 1)}
+H_MALLET = {
+    "D#": [("D#", 5), ("F#", 5), ("A#", 5), ("C#", 6), ("F", 5)],
+    "G#": [("G#", 4), ("B", 4), ("D#", 5), ("F#", 5), ("A#", 5)],
+    "B": [("B", 4), ("D#", 5), ("F#", 5), ("A#", 5), ("F", 5)],
+    "A#": [("A#", 4), ("C#", 5), ("F", 5), ("G#", 5), ("F", 4)],
+}
+# lead phrase per chord: (beat, note, octave, beats)
+H_LEAD = {
+    "D#": [(0.5, "A#", 4, 1.0), (1.5, "C#", 5, 1.0), (2.5, "D#", 5, 1.5)],
+    "G#": [(0, "F#", 5, 1.5), (1.5, "F", 5, 0.5), (2, "D#", 5, 2.0)],
+    "B": [(0.5, "F", 5, 1.0), (1.5, "F#", 5, 1.0), (2.5, "A#", 5, 1.5)],
+    "A#": [(0, "G#", 5, 1.0), (1, "F", 5, 1.0), (2, "C#", 5, 2.0)],
+}
+
+
+def compose_halftime(ev, n):
+    BEAT, BAR = ev["beat"], ev["bar"]
+    S16 = BEAT / 4
+    SWING = 0.16 * S16  # 58 % swing on the off 16ths
+
+    def at16(tb, k):
+        return tb + k * S16 + (SWING if k % 2 else 0.0)
+
+    drums, bass, music, lead, fx = (Bus(n) for _ in range(5))
+    K, SN, RM, HC, HO, SH, WA = kick_808(), snare_room(), rim(), hat_soft(), hat_soft(True), shaker(), wash()
+    TOMS = [tom(hz(nm, o)) for nm, o in [("A#", 2), ("G#", 2), ("F#", 2), ("D#", 2)]]
+    kicks, cut_curve = [], []
+    # bass on a 3-3-2 rhythm per half bar: (16th step, length in 16ths, interval in semitones above the root)
+    BASS = [(0, 3, 0), (3, 3, 0), (6, 2, 12), (8, 3, 0), (11, 3, 7), (14, 2, 12)]
+    EP_HITS = [(2, 2), (7, 3), (10, 2)]  # (16th step, length) syncopated stabs
+    mstep = 0  # running mallet index, so the dotted-8th line drifts across bar lines
+
+    for s in ev["music"]:
+        kind, t0, bars = s["kind"], s["start"], s["bars"]
+        for b in range(bars):
+            tb = t0 + b * BAR
+            last = b == bars - 1
+            bar_index = int(round(tb / BAR))
+            root, chord = H_CHORDS[bar_index % 4]
+            r = hz(*H_ROOT[root])
+            cut_tail = (kind in ("riser", "fill")) and last
+            decay = (1 - b / bars) ** 1.3 if kind == "coda" else 1.0
+            groove = kind in ("groove", "drop", "verse")
+            # ---- drums ----
+            if groove:
+                g = {"drop": 1.0, "groove": 0.8, "verse": 0.6}[kind]
+                kk = [0, 10] if kind == "verse" else [0, 7, 10]
+                if kind == "drop" and bar_index % 2:
+                    kk.append(14)
+                kicks += [tb + k * S16 for k in kk]
+                drums.add(tb + 2 * BEAT, SN, 0.65 * g, 0.0)
+                for k in (3, 13):
+                    drums.add(at16(tb, k), RM, 0.35 * g, 0.35)
+                for k in range(0, 16, 2):
+                    drums.add(at16(tb, k), HO if k == 6 and kind != "verse" else HC, 0.22 * g, -0.2)
+                for k in range(16):
+                    drums.add(at16(tb, k), SH, (0.22 if k % 2 else 0.12) * g, 0.4)
+                if kind in ("drop", "groove") and bar_index % 4 == 3:
+                    for i, k in enumerate((12, 13, 14, 15)):
+                        drums.add(tb + k * S16, TOMS[i], 0.5 * g, -0.3 + 0.2 * i)
+            elif kind == "half":
+                kicks.append(tb)
+                drums.add(tb + 2 * BEAT, SN, 0.4, 0.0)
+                for k in range(0, 16, 4):
+                    drums.add(at16(tb, k + 2), HC, 0.14, -0.2)
+                for k in range(1, 16, 2):
+                    drums.add(at16(tb, k), SH, 0.12, 0.4)
+            elif kind == "build":
+                kicks += [tb, tb + 10 * S16]
+                for k in range(8):
+                    drums.add(tb + k * BEAT / 2, RM, 0.15 + 0.35 * k / 8, 0.2)
+            elif kind in ("riser", "fill"):
+                if not last:
+                    kicks += [tb, tb + 10 * S16]
+                steps = 8 if (not last and kind == "riser") else 16
+                for k in range(steps):
+                    tt = tb + k * BAR / steps
+                    if last and tt >= tb + BAR - BEAT / 2:
+                        break
+                    drums.add(tt, SN, 0.08 + 0.35 * ((b * BAR + k * BAR / steps) / (bars * BAR)), 0.1)
+            elif kind == "intro":
+                for k in range(1, 16, 2):
+                    drums.add(at16(tb, k), SH, 0.08, 0.4)
+            elif kind in ("outro", "coda") and b == 0:
+                kicks.append(tb)
+                drums.add(tb, WA, 0.8)
+            if kind == "drop" and b == 0:
+                drums.add(tb, WA, 0.8)
+            # ---- bass ----
+            if groove or (kind == "riser" and not last):
+                bg = {"drop": 0.5, "groove": 0.45, "verse": 0.36, "riser": 0.4}[kind]
+                for st, ln, iv in BASS:
+                    bass.add(tb + st * S16, fm_bass(r * 2 ** (iv / 12), ln * S16 * 0.9), bg)
+            elif kind not in ("outro",) and not (kind == "coda" and b > 1) and not cut_tail:
+                sub = np.sin(2 * np.pi * r * t_(BAR)) * np.clip(t_(BAR) / 0.02, 0, 1) * np.clip((BAR - t_(BAR)) / 0.02, 0, 1)
+                bass.add(tb, sub, {"intro": 0.35, "coda": 0.45}.get(kind, 0.5) * decay)
+            if kind in ("intro", "half", "build", "break", "coda"):
+                bass.add(tb, organ(r * 2, BAR + 0.05), {"intro": 0.22, "break": 0.2}.get(kind, 0.18) * decay)
+            if kind in ("intro", "break", "half", "coda", "verse"):
+                fx.add(tb, air(BAR), (0.4 if kind == "verse" else 0.7) * decay, rng.uniform(-0.5, 0.5))
+            # ---- pad ----
+            if kind != "outro" or b == 0:
+                pad_d = BAR * (2.5 if kind == "outro" else 1.0) + 0.06
+                x = sum(warm_pad(hz(nm, o), pad_d) for nm, o in chord) / 3
+                fade = np.clip(t_(pad_d) / 0.06, 0, 1) * np.clip((pad_d - t_(pad_d)) / 0.06, 0, 1)
+                if kind == "outro":
+                    fade *= np.exp(-t_(pad_d) / 1.6)
+                if kind == "coda" and last:
+                    fade *= np.exp(-t_(pad_d) / 1.2)
+                if cut_tail:
+                    x = x[: int((BAR - BEAT / 2) * SR)]
+                    fade = fade[: len(x)]
+                g = {"intro": 0.5, "break": 0.55, "drop": 0.35, "outro": 0.55, "coda": 0.55, "half": 0.45}.get(kind, 0.4) * decay
+                music.add(tb, x * fade, g)
+            # ---- EP stabs ----
+            if kind in ("groove", "drop", "verse", "half"):
+                hits = EP_HITS[:1] if kind == "half" else EP_HITS
+                for st, ln in hits:
+                    for i, (nm, o) in enumerate(chord):
+                        music.add(at16(tb, st), ep(hz(nm, o + 1), ln * S16 * 1.6), {"drop": 0.1, "half": 0.08}.get(kind, 0.09), -0.4 + 0.2 * i)
+            # ---- mallets: dotted 8ths (every 3 16ths) over the chord's tones ----
+            if kind in ("drop", "groove", "verse", "break", "riser", "intro", "build") or (kind == "coda" and not last):
+                tones = [hz(nm, o) for nm, o in H_MALLET[root]]
+                mg = {"drop": 0.16, "groove": 0.14, "verse": 0.12, "break": 0.16, "riser": 0.12, "intro": 0.09, "build": 0.1, "coda": 0.12}[kind] * decay
+                for k in range(0, 16, 3):
+                    tt = tb + k * S16
+                    if cut_tail and tt >= tb + BAR - BEAT / 2:
+                        break
+                    if kind == "intro" and b < 2 and k % 2:
+                        continue
+                    music.add(tt, mallet(tones[mstep % len(tones)]), mg, 0.5 if mstep % 2 else -0.5)
+                    mstep += 1
+            # ---- lead ----
+            if kind == "drop" or (kind == "groove" and bar_index % 2 == 0):
+                for beat, nm, o, ln in H_LEAD[root]:
+                    lead.add(tb + beat * BEAT, vox_lead(hz(nm, o), ln * BEAT * 0.95), 0.3 if kind == "drop" else 0.2, 0.0)
+        # section-level fx
+        if kind in ("riser", "fill"):
+            d = s["end"] - s["start"] - BEAT / 2
+            fx.add(s["start"], riser(d, 77.8), 0.5)
+            cut_curve.append((s["start"], s["end"], 900, 7000))
+        elif kind == "build":
+            fx.add(s["start"], riser(BAR, 77.8) * 0.6, 0.3)
+            cut_curve.append((s["start"], s["end"], 700, 2200))
+        else:
+            f = {"intro": 600, "half": 1100, "groove": 2400, "verse": 1800, "drop": 5000, "break": 1400, "outro": 2600, "coda": 2200}[kind]
+            f1 = 500 if kind in ("outro", "coda") else (1400 if kind == "intro" else f)
+            cut_curve.append((s["start"], s["end"], f, f1))
+
+    for k in kicks:
+        drums.add(k, K, 0.95)
+
+    def cutoff(ts):
+        for a, b_, f0, f1 in cut_curve:
+            if a <= ts < b_:
+                u = (ts - a) / (b_ - a)
+                return f0 * (f1 / f0) ** u
+        return 1500
+
+    for ch in range(2):
+        music.x[ch] = sweep_filter(music.x[ch], cutoff, block=512)
+
+    # gentle duck on the kick (the darksynth pumps hard)
+    tt = np.arange(n) / SR
+    sc = np.ones(n)
+    for k in kicks:
+        s = int(k * SR)
+        e = min(n, s + int(0.35 * SR))
+        sc[s:e] = np.minimum(sc[s:e], 1 - 0.4 * np.exp(-(tt[s:e] - k) / 0.12))
+    music.x *= sc
+    bass.x *= 0.3 + 0.7 * sc
+    lead.x *= 0.7 + 0.3 * sc
+    # quarter-note-triplet ping-pong and a longer, darker hall (the darksynth uses a dotted-8th delay)
+    return dict(drums=drums, bass=bass, music=music, lead=lead, fx=fx, chime=(311.13, 466.16),
+                music_delay=(BEAT * 2 / 3, 0.35), music_verb=(3.4, 0.32), lead_delay=(BEAT * 2 / 3, 0.3), lead_verb=(3.0, 0.34),
+                drum_verb=(0.9, 0.14), gains=dict(drums=0.95, bass=0.9, music=0.55, lead=0.5))
+
+
+COMPOSERS = {"darksynth": compose_darksynth, "halftime": compose_halftime}
+STYLE = {"150": "halftime"}  # cut -> track; the 30 s / 60 s cuts keep the darksynth
+
+
+def build(ev, style):
+    dur, BEAT = ev["duration"], ev["beat"]
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    comp = COMPOSERS[style](ev, n)
+    drums, bass, music, lead, fx = (comp[k] for k in ("drums", "bass", "music", "lead", "fx"))
+    sfx = Bus(n)
 
     # ---- SFX from the video's events ----
     for e in ev["sfx"]:
@@ -544,7 +900,7 @@ def build(ev):
         elif ty == "blip":
             sfx.add(t, sfx_blip(v), 0.8, pan)
         elif ty == "chime":
-            sfx.add(t, sfx_chime(), 0.8)
+            sfx.add(t, sfx_chime(*comp["chime"]), 0.8)
         elif ty == "glitch":
             sfx.add(t, sfx_glitch(), 0.9, pan)
         elif ty == "hit":
@@ -563,13 +919,14 @@ def build(ev):
         elif ty == "sweep":
             fx.add(t, sfx_sweep(e.get("d", 1.0)), 0.8)
 
-    music.x = pingpong(music.x, BEAT * 0.75, 0.4)
-    music.x = reverb(music.x, 2.6, 0.28)
-    lead.x = reverb(pingpong(lead.x, BEAT * 0.75, 0.35), 2.4, 0.3)
+    music.x = pingpong(music.x, *comp["music_delay"])
+    music.x = reverb(music.x, *comp["music_verb"])
+    lead.x = reverb(pingpong(lead.x, *comp["lead_delay"]), *comp["lead_verb"])
     fx.x = reverb(fx.x, 2.6, 0.3)
-    drums_r = reverb(drums.x, 1.2, 0.1)
+    drums_r = reverb(drums.x, *comp["drum_verb"])
     sfx_r = reverb(sfx.x, 0.6, 0.12)
-    mix = drums_r * 0.9 + bass.x * 0.85 + music.x * 0.5 + lead.x * 0.55 + fx.x * 0.8 + sfx_r * 1.0
+    g = comp["gains"]
+    mix = drums_r * g["drums"] + bass.x * g["bass"] + music.x * g["music"] + lead.x * g["lead"] + fx.x * 0.8 + sfx_r * 1.0
     # master fade-in/out
     fin = np.clip(tt / 0.05, 0, 1)
     fout = np.clip((dur - tt) / 1.6, 0, 1) ** 1.5
@@ -604,7 +961,7 @@ def write_wav(path, x):
 def main():
     cut = sys.argv[1]
     ev = json.load(open(os.path.join(OUT, f"events-{cut}.json")))
-    mix = build(ev)
+    mix = build(ev, STYLE.get(cut, "darksynth"))
     mix /= np.max(np.abs(mix)) + 1e-9
     path = os.path.join(OUT, f"audio-{cut}.wav")
     gain = 1.0
