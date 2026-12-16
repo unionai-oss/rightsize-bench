@@ -9,7 +9,7 @@ Three generated teaser cuts:
   decision model reading the code), the calibrated per-axis distributions either one
   gives, the one expected-cost read-out that turns either (or their pool) into a request,
   three results (dollars first, regret second), then `rightsizer` as the way to use
-  them: on Kubernetes and Flyte, then as a design preview on the other platforms its
+  them: on Kubernetes, Flyte and Union (where the bench's Flyte runs were measured), then as a design preview on the other platforms its
   spec covers (Slurm, Ray, Metaflow, Airflow, SkyPilot, dstack, SageMaker AI, AWS Batch,
   Modal; Vertex AI, Azure ML, Databricks planned), read-only audits, and the plugin
   interface. Ends on an end card. Poster: `out/rightsize-bench-teaser-poster.png`.
@@ -17,7 +17,7 @@ Three generated teaser cuts:
   the earlier cuts about the model used on its own or through `rightsizer`.
 
 All are 1080p30, H.264 + AAC, about -14 LUFS, with a poster PNG each. `process/` has
-the ideation, storyboards, critiques and checks (09–13 are the bench cut; 12 is the two-models revision, 13 the platforms act and dollars-first results).
+the ideation, storyboards, critiques and checks (09–14 are the bench cut; 12 is the two-models revision, 13 the platforms act and dollars-first results, 14 its own music).
 
 Everything is generated: the scenes are HTML/CSS rendered frame by frame in
 headless Chromium, and the music and SFX are synthesized in numpy. There are
@@ -49,7 +49,9 @@ loudness-normalized), `render.js` (frames), then ffmpeg (encode, mux, poster).
 - `src/scenes.js`: the shots; each one's DOM is a pure function of time.
 - `src/engine.js`: camera, depth of field, light leaks, grain, captions, lower thirds.
 - `src/scene.html`: layers and styles.
-- `src/audio.py`: the darksynth track (A harmonic minor, Am–Fmaj7–Dm7–E7) and SFX.
+- `src/audio.py`: two tracks and the SFX. The 30 s and 60 s cuts use the darksynth
+  (A harmonic minor, Am–Fmaj7–Dm7–E7, four-on-the-floor). The bench cut uses a half-time
+  night-garage track (E♭ minor, Ebm9–Abm9–Bmaj7#11–Bbm7, FM keys and mallets; `process/14`).
   Section kinds: intro, half, build, verse, groove, riser, drop, break, fill, outro, coda.
 
 ## Content notes
@@ -62,7 +64,9 @@ loudness-normalized), `render.js` (frames), then ffmpeg (encode, mux, poster).
   dollars and regret from the same comparison. The k8s-3 shot has no dollar figure in the
   paper, so it shows regret only.
 - The models were trained and measured only on Kubernetes Job pods and Flyte-task pods,
-  and the screen says so in the benchmark act and on every platform shot. The other
+  and the screen says so in the benchmark act and on every platform shot.
+  The platforms shot marks Union as trained and measured too: the Flyte-task pods ran
+  on Union's demo cluster (`paper/paper.md` l.2589). The other
   platforms are rightsizer's design (no measured results); Vertex AI, Azure ML and
   Databricks are marked planned. 41,877 measured
   runs is the sum of the paper's 32,082 (k8s-2) and 9,795 (k8s-3).
@@ -81,7 +85,9 @@ loudness-normalized), `render.js` (frames), then ffmpeg (encode, mux, poster).
   `docs/spec/`; doc and line for each in process/13), and the screens say "design
   preview". The Hugging Face Hub repos (`unionai/rightsize-bench`,
   `unionai/rightsize-trees`, `unionai/rightsize-decision-qwen3-1.7b`) are staged, not yet public; the bench end card
-  says so.
+  says so. The end card also calls out `pip install rightsizer` and
+  github.com/unionai-oss/rightsizer, labelled design preview, with a line saying
+  rightsizer is a design spec, not yet released.
 - Illustrative, not results: the `kubectl` pod table, the 64Gi-vs-2–6Gi memory chart,
   the three per-axis distributions and the 768Mi / 1 CPU / no GPU pick (the pick is
   computed from the shown distribution by expected cost, with an OOM retried at double),
