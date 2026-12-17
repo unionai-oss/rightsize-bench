@@ -5,8 +5,6 @@
   </picture>
 </p>
 
-# RightSize Bench
-
 [![Collection](https://img.shields.io/badge/%F0%9F%A4%97%20Collection-RightSize%20Bench%20v1-ffd21e)](https://huggingface.co/collections/unionai/rightsize-bench-v1)
 [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-rightsize--bench-ffd21e)](https://huggingface.co/datasets/unionai/rightsize-bench)
 [![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rightsize--trees-ffd21e)](https://huggingface.co/unionai/rightsize-trees)
