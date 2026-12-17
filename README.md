@@ -7,6 +7,15 @@
 
 # RightSize Bench
 
+[![Collection](https://img.shields.io/badge/%F0%9F%A4%97%20Collection-RightSize%20Bench%20v1-ffd21e)](https://huggingface.co/collections/unionai/rightsize-bench-v1)
+[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-rightsize--bench-ffd21e)](https://huggingface.co/datasets/unionai/rightsize-bench)
+[![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rightsize--trees-ffd21e)](https://huggingface.co/unionai/rightsize-trees)
+[![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rightsize--residual--trees-ffd21e)](https://huggingface.co/unionai/rightsize-residual-trees)
+[![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rightsize--decision--qwen3--1.7b-ffd21e)](https://huggingface.co/unionai/rightsize-decision-qwen3-1.7b)
+[![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rightsize--decision--qwen3--1.7b--job--only-ffd21e)](https://huggingface.co/unionai/rightsize-decision-qwen3-1.7b-job-only)
+[![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rightsize--decision--qwen3--1.7b--flyte--only-ffd21e)](https://huggingface.co/unionai/rightsize-decision-qwen3-1.7b-flyte-only)
+[![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-rightsize--rl--qwen3--1.7b-ffd21e)](https://huggingface.co/unionai/rightsize-rl-qwen3-1.7b)
+
 RightSize benchmark: accurately provision compute requirements for your
 workloads. This repo holds the resource tuner, the benches, the factories that
 build them, the paper (`paper/`), the report pages (`benchmarks/`), the teaser
