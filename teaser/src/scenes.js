@@ -1568,12 +1568,12 @@ async def join_orders_catalog(
   // Every command, API and field name below is quoted from the rightsizer spec (docs/spec/*.md);
   // process/13-platforms-and-dollars.md maps each to its doc and line.
   const PLAT = [
-    // [wordmark, category, state] state: m = trained and measured, p = design preview, x = planned (M7)
+    // [wordmark, category, state] state: m = trained and measured, p = supported by rightsizer, no measured results
     ['Kubernetes', 'CLUSTER SCHEDULER', 'm'], ['Slurm', 'CLUSTER SCHEDULER', 'p'], ['Ray', 'AI RUNTIME', 'p'],
     ['Flyte', 'ORCHESTRATOR', 'm'], ['Union', 'AI PLATFORM', 'm'], ['Metaflow', 'ORCHESTRATOR', 'p'], ['Airflow', 'ORCHESTRATOR', 'p'],
     ['SkyPilot', 'GPU LAUNCHER', 'p'], ['dstack', 'GPU LAUNCHER', 'p'],
     ['SageMaker AI', 'MANAGED SERVICE', 'p'], ['AWS Batch', 'MANAGED SERVICE', 'p'], ['Modal', 'MANAGED SERVICE', 'p'],
-    ['Vertex AI', 'PLANNED', 'x'], ['Azure ML', 'PLANNED', 'x'], ['Databricks', 'PLANNED', 'x'],
+    ['Vertex AI', 'MANAGED ML', 'p'], ['Azure ML', 'MANAGED ML', 'p'], ['Databricks', 'MANAGED ML', 'p'],
   ];
   const PL_CX = 824, PL_CY = 575, PL_RX = 650, PL_RY = 292;
   const plPos = (i) => { const a = -Math.PI / 2 + (i / PLAT.length) * Math.PI * 2; return [PL_CX + PL_RX * Math.cos(a), PL_CY + PL_RY * Math.sin(a)]; };
@@ -1582,26 +1582,25 @@ async def join_orders_catalog(
     litAt(i) {
       const st = PLAT[i][2];
       if (st === 'm') return b(1.5);
-      if (st === 'x') return b(11);
       const k = PLAT.slice(0, i).filter((q) => q[2] === 'p').length;
       return b(3 + 0.75 * k);
     },
     plan() {
       const sfx = [{ t: 0.05, type: 'hit' }, { t: b(0.5), type: 'blip', v: 0.5 }, { t: b(1.5), type: 'chime' }];
       PLAT.forEach((q, i) => { if (q[2] === 'p') { sfx.push({ t: this.litAt(i), type: 'blip', v: 0.35 + 0.05 * i }); sfx.push({ t: this.litAt(i), type: 'tick', v: 0.7 }); } });
-      sfx.push({ t: b(11), type: 'line' }, { t: b(13), type: 'whooshUp' });
+      sfx.push({ t: b(13), type: 'whooshUp' });
       return { sfx };
     },
     build(ctx) {
-      const lines = PLAT.map((q, i) => { const [x, y] = plPos(i); return `<line x1="${PL_CX}" y1="${PL_CY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke-width="3" ${q[2] === 'x' ? 'stroke-dasharray="10 10"' : ''}/>`; }).join('');
-      const nodes = PLAT.map((q, i) => { const [x, y] = plPos(i); return `<div class="pnode s-${q[2]}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><div class="c">${q[1]}</div><div class="w">${q[0]}</div>${q[2] === 'm' ? '<div class="t">trained · measured</div>' : q[2] === 'x' ? '<div class="t">planned</div>' : ''}</div>`; }).join('');
+      const lines = PLAT.map((q, i) => { const [x, y] = plPos(i); return `<line x1="${PL_CX}" y1="${PL_CY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke-width="3"/>`; }).join('');
+      const nodes = PLAT.map((q, i) => { const [x, y] = plPos(i); return `<div class="pnode s-${q[2]}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><div class="c">${q[1]}</div><div class="w">${q[0]}</div>${q[2] === 'm' ? '<div class="t">trained · measured</div>' : ''}</div>`; }).join('');
       ctx.screen.innerHTML = `<div class="win"><div class="titlebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="ttl">rightsizer · platforms (design preview)</span></div></div>
         <div class="hd2" style="top:76px">Beyond Kubernetes Jobs and Flyte tasks</div>
         <div class="hd3" style="top:140px">rightsizer (design preview) brings the same models to …</div>
         <svg class="plines" width="1648" height="1008" style="position:absolute;left:0;top:0">${lines}</svg>
         <div class="phub" style="left:${PL_CX}px;top:${PL_CY}px"><div class="a">the same models</div><div class="b2">quantile trees · 1.7B decision model</div></div>
         ${nodes}
-        <div class="plegend"><span><i class="m"></i>trained and measured</span><span><i class="p"></i>rightsizer design preview · no measured results</span><span><i class="x"></i>planned</span></div>`;
+        <div class="plegend"><span><i class="m"></i>trained and measured</span><span><i class="p"></i>rightsizer design preview · no measured results</span></div>`;
       const q = (s) => ctx.screen.querySelector(s);
       return { hub: q('.phub'), nodes: [...ctx.screen.querySelectorAll('.pnode')], lines: [...ctx.screen.querySelectorAll('.plines line')], leg: q('.plegend'), h2: q('.hd2'), h3: q('.hd3') };
     },
@@ -1612,10 +1611,10 @@ async def join_orders_catalog(
       const he = eOutBack(seg(lt, b(0.5), b(0.5) + 0.35));
       st.hub.style.opacity = clamp(he * 1.4).toFixed(3);
       st.hub.style.transform = `translate(-50%,-50%) scale(${(0.8 + 0.2 * he).toFixed(3)})`;
-      const COL = { m: '#3ddc97', p: '#a77bff', x: '#6d6888' };
+      const COL = { m: '#3ddc97', p: '#a77bff' };
       st.nodes.forEach((el, i) => {
         const t = this.litAt(i), e = eOutBack(seg(lt, t, t + 0.3)), s = PLAT[i][2];
-        el.style.opacity = (s === 'x' ? 0.75 : 1) * clamp(e * 1.3);
+        el.style.opacity = clamp(e * 1.3);
         el.style.transform = `translate(-50%,-50%) scale(${(0.7 + 0.3 * e).toFixed(3)})`;
         const ln = st.lines[i];
         ln.setAttribute('stroke', COL[s]);
