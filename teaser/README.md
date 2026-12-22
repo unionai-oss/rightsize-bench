@@ -11,13 +11,13 @@ Three generated teaser cuts:
   three results (dollars first, regret second), then `rightsizer` as the way to use
   them: on Kubernetes, Flyte and Union (where the bench's Flyte runs were measured), then as a design preview on the other platforms its
   spec covers (Slurm, Ray, Metaflow, Airflow, SkyPilot, dstack, SageMaker AI, AWS Batch,
-  Modal; Vertex AI, Azure ML, Databricks planned), read-only audits, and the plugin
+  Modal, Vertex AI, Azure ML, Databricks), read-only audits, and the plugin
   interface. Ends on an end card. Poster: `out/rightsize-bench-teaser-poster.png`.
 - `out/rightsizer-teaser-30s.mp4`, `out/rightsizer-teaser-60s.mp4` (cuts `30`, `60`):
   the earlier cuts about the model used on its own or through `rightsizer`.
 
 All are 1080p30, H.264 + AAC, about -14 LUFS, with a poster PNG each. `process/` has
-the ideation, storyboards, critiques and checks (09–14 are the bench cut; 12 is the two-models revision, 13 the platforms act and dollars-first results, 14 its own music).
+the ideation, storyboards, critiques and checks (09–14 are the bench cut; 12 is the two-models revision, 13 the platforms act and dollars-first results, 14 its own music, 15 the managed ML platforms).
 
 Everything is generated: the scenes are HTML/CSS rendered frame by frame in
 headless Chromium, and the music and SFX are synthesized in numpy. There are
@@ -67,8 +67,9 @@ loudness-normalized), `render.js` (frames), then ffmpeg (encode, mux, poster).
   and the screen says so in the benchmark act and on every platform shot.
   The platforms shot marks Union as trained and measured too: the Flyte-task pods ran
   on Union's demo cluster (`paper/paper.md` l.2589). The other
-  platforms are rightsizer's design (no measured results); Vertex AI, Azure ML and
-  Databricks are marked planned. 41,877 measured
+  platforms are rightsizer's design (no measured results). Vertex AI, Azure ML and
+  Databricks were marked planned until rightsizer added them (unionai-oss/rightsizer#11);
+  they now sit with the other supported platforms (`process/15`). 41,877 measured
   runs is the sum of the paper's 32,082 (k8s-2) and 9,795 (k8s-3).
 - The k8s-3 families appear by mechanism (as the paper describes them), not by their
   neutral task names. The k8s-2 family names are the paper's.
